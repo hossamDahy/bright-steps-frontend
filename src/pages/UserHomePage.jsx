@@ -1,5 +1,6 @@
 import { Bell } from 'lucide-react';
 import UserNavbar from '../components/layout/UserNavbar.jsx';
+import MaterialsSection from '../components/user/MaterialsSection.jsx';
 import '../components/user/userhome.css';
 
 // كروت الوصول السريع: بيانات في مصفوفة وmap، فإضافة كارت جديد = سطر واحد (زي ما أضفنا Child's Assessment).
@@ -47,6 +48,7 @@ export default function UserHomePage() {
             <p>Every word ....is a big step because communication is the key to their world</p>
           </div>
         </section>
+        <MaterialsSection />
       </main>
     </div>
   );

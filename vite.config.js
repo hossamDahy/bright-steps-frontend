@@ -9,7 +9,7 @@ export default defineConfig(({ mode }) => {
   // ليه؟ المتصفح بيشوف إن الفرونت والباك على نفس العنوان، فمفيش مشكلة CORS أثناء التطوير.
   const proxy = {
     '/api': {
-      target: env.BACKEND_URL || 'https://localhost:7001',
+      target: env.BACKEND_URL || 'https://fhdk74m4-5241.eun1.devtunnels.ms',
       changeOrigin: true,
       secure: false, // شهادة HTTPS المحلية بتاعة .NET (dev cert) مش موثوقة، فبنتجاهل التحقق في التطوير بس
     },

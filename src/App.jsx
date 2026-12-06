@@ -7,6 +7,9 @@ import RegisterPage from './pages/RegisterPage.jsx';
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import UserHomePage from './pages/UserHomePage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
+import AdminMaterialsPage from './pages/AdminMaterialsPage.jsx';
+import InsightsPage from './pages/InsightsPage.jsx';
+import LogoutPage from './pages/LogoutPage.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
 
 // لو الـ API رجّع 401 (التوكن انتهى)، client.js بيطلق الحدث ده، وإحنا بنحوّل المستخدم لصفحة الدخول.
@@ -22,7 +25,7 @@ function AuthWatcher() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <AuthWatcher />
       <Routes>
         {/* صفحات عامة */}
@@ -36,10 +39,18 @@ export default function App() {
         <Route path="/home" element={<ProtectedRoute><UserHomePage /></ProtectedRoute>} />
 
         {/* للأدمن فقط: role="Admin"، ولو مش مسجّل يروح لدخول الأدمن مش المستخدم */}
-        <Route path="/dashboard" element={<Navigate to="/dashboard/3-5" replace />} />
+        <Route path="/dashboard" element={<ProtectedRoute role="Admin" loginPath="/admin/login"><InsightsPage /></ProtectedRoute>} />
         <Route
           path="/dashboard/:ageGroup"
           element={<ProtectedRoute role="Admin" loginPath="/admin/login"><DashboardPage /></ProtectedRoute>}
+        />
+        <Route
+          path="/admin/materials"
+          element={<ProtectedRoute role="Admin" loginPath="/admin/login"><AdminMaterialsPage /></ProtectedRoute>}
+        />
+        <Route
+          path="/admin/logout"
+          element={<ProtectedRoute role="Admin" loginPath="/admin/login"><LogoutPage /></ProtectedRoute>}
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

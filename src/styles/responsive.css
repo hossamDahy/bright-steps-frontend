@@ -99,24 +99,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   .uhome__promo img { height: 120px; }
 }
 
-/* ============ الداشبورد على التابلت والموبايل (≤ 900px) ============ */
-@media (max-width: 900px) {
-  .dash { grid-template-columns: minmax(0, 1fr); }
-  /* الـ Sidebar بيتحول لشريط مضغوط: اللوجو واللوحة صف كامل، وأزرار الأدوات عمودين */
-  .dash-side { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; padding: 0.75rem; }
-  .dash-side__logo, .dash-side__panel { grid-column: 1 / -1; }
-  .dash-side__logo { height: 60px; margin-left: 0; }
-  .dash-side__panel { margin-left: 0; border-radius: 24px; padding: 1rem; }
-  .dash-side__group { font-size: 1.3rem; padding: 0.6rem; }
-  .dash-side__panel ul { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }  /* الفئات جنب بعض بدل فوق بعض */
-  .dash-side__sub { font-size: 1rem; }
-  .dash-side__tool { font-size: 0.95rem; padding: 0.75rem; gap: 0.5rem; }
-  .dash__main { padding: 1rem; }
-  .dash__hero { padding: 1.25rem; margin-top: 0.5rem; }
-  .dash__hero img { height: 170px; }
-  .dash__stat { min-height: auto; }
-}
-
 /* ===================== موبايل صغير (≤ 400px) ===================== */
 @media (max-width: 400px) {
   .navbar__actions .btn { padding: 0.4rem 0.8rem; font-size: 0.9rem; }

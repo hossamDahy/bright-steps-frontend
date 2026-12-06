@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
-import Sidebar from '../components/dashboard/Sidebar.jsx';
-import { AGE_GROUPS, STATS } from '../data/dashboardContent.js';
+import AdminLayout from '../components/dashboard/AdminLayout.jsx';
+import StatCards from '../components/dashboard/StatCards.jsx';
+import GrowthChart from '../components/dashboard/GrowthChart.jsx';
+import { AGE_GROUPS } from '../data/dashboardContent.js';
 import { dashboardService } from '../api/dashboardService.js';
-import { formatCompact, formatLongDate } from '../utils/format.js';
-import '../components/dashboard/dashboard.css';
+import { formatLongDate } from '../utils/format.js';
 
 // صفحة واحدة بتخدم كل الفئات: الفئة بتيجي من الرابط (/dashboard/:ageGroup)
-// والألوان بتتغير بـ data-theme، فبدل 4 نسخ من نفس الصفحة عندنا مكوّن واحد.
+// والألوان بتتغير بـ data-theme، فبدل 4 نسخ مكررة عندنا مكوّن واحد.
 export default function DashboardPage() {
   const { ageGroup } = useParams();
   const group = AGE_GROUPS.find((g) => g.key === ageGroup);
@@ -16,7 +17,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!group) return;
-    // ignore: لو الأدمن غيّر الفئة قبل ما الرد يوصل، نتجاهل الرد القديم علشان ما يكتبش فوق الجديد (race condition).
+    // ignore: لو الأدمن غيّر الفئة قبل ما الرد يوصل، نتجاهل الرد القديم (race condition).
     let ignore = false;
     const controller = new AbortController();
     setState({ loading: true, error: '', data: null });
@@ -26,46 +27,34 @@ export default function DashboardPage() {
       .then((data) => !ignore && setState({ loading: false, error: '', data }))
       .catch((err) => !ignore && setState({ loading: false, error: err.message, data: null }));
 
-    return () => { ignore = true; controller.abort(); }; // تنظيف عند تغيير الفئة أو مغادرة الصفحة
+    return () => { ignore = true; controller.abort(); };
   }, [ageGroup, group, attempt]);
 
-  // فئة غير معروفة في الرابط → نرجّع لأول فئة
   if (!group) return <Navigate to="/dashboard/3-5" replace />;
 
   return (
-    <div className="dash" data-theme={group.theme}>
-      <Sidebar />
-      <main className="dash__main">
-        <input className="dash__search" type="search" placeholder="Search" aria-label="Search" />
-
-        <section className="dash__hero">
+    <AdminLayout title={group.pageTitle}>
+      <div className="adm-page" data-theme={group.theme}>
+        <section className="adm-hero">
           <div>
-            <time className="dash__date">{formatLongDate()}</time>
-            <h1 className="dash__title">Welcome to Bright Steps</h1>
-            <p>Always stay updated in your student portal</p>
+            <time>{formatLongDate()}</time>
+            <h2>{group.welcome}</h2>
+            <p>{group.tagline}</p>
           </div>
           <img src={group.hero} alt="" />
         </section>
 
-        <h2 className="dash__overview">Overview {group.title}</h2>
+        <h2 className="adm-overview">Overview {group.title}</h2>
 
         {state.error && (
-          <p role="alert" className="dash__error">
+          <p role="alert" className="adm-error">
             {state.error} <button type="button" onClick={() => setAttempt(attempt + 1)}>Retry</button>
           </p>
         )}
 
-        <div className="dash__stats" aria-busy={state.loading}>
-          {STATS.map((s) => (
-            <article key={s.key} className="dash__stat">
-              <img src={s.icon} alt="" />
-              {/* "—" أثناء التحميل بدل رقم غلط */}
-              <strong>{state.data ? formatCompact(state.data[s.key]) : '—'}</strong>
-              <span>{s.label}</span>
-            </article>
-          ))}
-        </div>
-      </main>
-    </div>
+        <StatCards data={state.data} loading={state.loading} />
+        <GrowthChart data={state.data} groupKey={group.key} />
+      </div>
+    </AdminLayout>
   );
 }

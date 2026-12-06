@@ -1,0 +1,52 @@
+/* ===== شاشة المواد (أدمن) ===== */
+.mat { display: flex; flex-direction: column; gap: 1.4rem; min-width: 0; color: #0b1a3e; }
+.mat__head { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem; }
+.mat__head h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 800; }
+.mat__head p { max-width: 420px; padding-left: 1.2rem; border-left: 2px solid #c9d6e6; color: #4a5a72; }
+.mat__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+.mat-card { display: flex; flex-direction: column; gap: 0.8rem; min-width: 0; padding: 1.2rem; border-radius: 22px; box-shadow: var(--shadow-soft); }
+.mat-card--video { background: #d5eef0; } .mat-card--text { background: #fcf0c8; } .mat-card--pdf { background: #fde3d6; }
+.mat-card__title { display: flex; justify-content: space-between; align-items: center; font-size: 1.3rem; font-weight: 800; }
+.mat-card input[type='text'], .mat-card input[type='url'], .mat-card textarea { width: 100%; padding: 0.7rem 0.9rem; border: 1px solid #b9c7d8; border-radius: 10px; background: #fff; font: 500 1rem var(--font-main); }
+.mat-card textarea { min-height: 120px; resize: vertical; }
+.mat-editor { border: 1px solid #b9c7d8; border-radius: 10px; overflow: hidden; background: #fff; }
+.mat-editor textarea { border: 0; border-radius: 0; }
+.mat-toolbar { display: flex; gap: 0.3rem; padding: 0.4rem; background: #dce8f5; }
+.mat-toolbar button { width: 32px; height: 30px; border: 0; border-radius: 6px; background: transparent; cursor: pointer; font-size: 1rem; }
+.mat-toolbar button:hover { background: #fff; }
+.mat-drop { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding: 1rem; text-align: center; border: 2px dashed #1e3a7a; border-radius: 16px; color: #ee5a1f; }
+.mat-drop p { color: #0b1a3e; word-break: break-all; }
+.mat-drop.is-over { background: rgba(255, 255, 255, 0.6); }
+.mat-btn { align-self: flex-end; display: inline-block; padding: 0.65rem 1.4rem; border: 0; border-radius: 10px; background: #0d2a63; color: #fff; font: 700 1rem var(--font-main); cursor: pointer; text-align: center; }
+.mat-drop .mat-btn { align-self: center; }
+.mat-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.mat-msg { font-weight: 600; font-size: 0.95rem; }
+.mat-msg--ok { color: #1a8f4c; } .mat-msg--err { color: #c0392b; }
+.mat-lib { background: #fff; border-radius: 22px; box-shadow: var(--shadow-soft); overflow: hidden; }
+.mat-lib h3 { padding: 1rem 1.4rem; font-size: 1.4rem; font-weight: 800; }
+.mat-lib__msg { padding: 0 1.4rem 0.6rem; }
+.mat-lib__scroll { overflow-x: auto; }
+.mat-table { width: 100%; min-width: 720px; border-collapse: collapse; }
+.mat-table th { padding: 0.8rem 1rem; background: #dce8f5; text-align: left; }
+.mat-table td { padding: 0.8rem 1rem; border-top: 1px solid #e3ebf4; vertical-align: middle; }
+.mat-empty { text-align: center; color: #5b6b82; padding: 1.5rem; }
+.mat-body { background: #f7fafd; padding: 1rem 1.4rem; }
+.mat-pill { display: inline-block; padding: 0.3rem 1rem; border-radius: 8px; color: #fff; font-weight: 700; }
+.mat-pill--Video { background: #1aa3b5; } .mat-pill--Pdf { background: #ee5a1f; } .mat-pill--Text { background: #f0ac00; }
+.mat-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.mat-act { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.4rem 0.8rem; border: 0; border-radius: 8px; font: 600 0.9rem var(--font-main); cursor: pointer; color: #0b1a3e; }
+.mat-act--view { background: #dfe8f5; } .mat-act--edit { background: #c8ecec; } .mat-act--del { background: #f8d4d4; }
+
+/* ===== قسم المواد في صفحة ولي الأمر ===== */
+.mat-user { display: flex; flex-direction: column; gap: 1rem; color: #0b1a3e; }
+.mat-user h2 { font-size: 1.8rem; font-weight: 800; }
+.mat-user__empty { color: #5b6b82; }
+.mat-user__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.2rem; }
+.mat-user__card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; padding: 1.2rem; background: #fff; border-radius: 20px; box-shadow: var(--shadow-soft); }
+.mat-user__card h3 { font-size: 1.15rem; }
+.mat-user__card p { color: #4a5a72; }
+.mat-user__card .mat-btn { align-self: flex-start; margin-top: auto; text-decoration: none; }
+.mat-user__card details { width: 100%; } .mat-user__card summary { cursor: pointer; font-weight: 700; color: #1556b0; }
+
+@media (max-width: 1100px) { .mat__cards { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { .mat__head p { border-left: 0; padding-left: 0; } }

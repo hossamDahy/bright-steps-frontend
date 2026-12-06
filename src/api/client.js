@@ -26,9 +26,11 @@ function extractMessage(data, status) {
 }
 
 // الدالة الأساسية: كل الطلبات بتعدّي من هنا (headers والتوكن والأخطاء والمهلة في مكان واحد).
-async function request(path, { method = 'GET', body, auth = true, signal } = {}) {
+async function request(path, { method = 'GET', body, auth = true, signal, asBlob = false, timeoutMs = TIMEOUT_MS } = {}) {
   const headers = { Accept: 'application/json' };
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  // رفع ملف (FormData): المتصفح بيحدد الـ Content-Type بنفسه مع الـ boundary، فما بنكتبوش إحنا
+  const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
 
   const token = tokenStorage.getToken();
   if (auth && token) headers.Authorization = `Bearer ${token}`; // الـ .NET بيقرأه من Authorization: Bearer ...
@@ -36,7 +38,7 @@ async function request(path, { method = 'GET', body, auth = true, signal } = {})
   // مهلة + إمكانية الإلغاء من برا (signal) بنفس الـ controller
   const controller = new AbortController();
   let timedOut = false;
-  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, TIMEOUT_MS);
+  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs);
   if (signal) signal.aborted ? controller.abort() : signal.addEventListener('abort', () => controller.abort(), { once: true });
 
   try {
@@ -45,7 +47,7 @@ async function request(path, { method = 'GET', body, auth = true, signal } = {})
       res = await fetch(`${BASE_URL}${path}`, {
         method,
         headers,
-        body: body !== undefined ? JSON.stringify(body) : undefined,
+        body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
         signal: controller.signal,
       });
     } catch {
@@ -54,6 +56,7 @@ async function request(path, { method = 'GET', body, auth = true, signal } = {})
     }
 
     // نقرأ الجسم كنص ونحاول JSON: الرد ممكن يبقى فاضي (204) أو نص عادي أو صفحة خطأ HTML
+    if (res.ok && asBlob) return await res.blob(); // تحميل ملف (PDF) كـ Blob
     const text = res.status === 204 ? '' : await res.text();
     let data = null;
     if (text) { try { data = JSON.parse(text); } catch { data = text; } }
@@ -75,6 +78,7 @@ async function request(path, { method = 'GET', body, auth = true, signal } = {})
 
 export const api = {
   get: (path, opts) => request(path, { ...opts, method: 'GET' }),
+  blob: (path, opts) => request(path, { ...opts, method: 'GET', asBlob: true }),
   post: (path, body, opts) => request(path, { ...opts, method: 'POST', body }),
   put: (path, body, opts) => request(path, { ...opts, method: 'PUT', body }),
   delete: (path, opts) => request(path, { ...opts, method: 'DELETE' }),

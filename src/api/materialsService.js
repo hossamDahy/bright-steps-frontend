@@ -1,0 +1,44 @@
+import { api } from './client.js';
+import { ENDPOINTS } from './config.js';
+import { mockMaterials } from './mock/mockMaterials.js';
+
+const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
+const M = ENDPOINTS.materials;
+
+// خدمة المواد: الشاشات بتنادي الدوال دي بس. الشكل المتوقع للعنصر:
+// { id, type: 'Video' | 'Pdf' | 'Text', title, description, url?, body?, createdAt }
+export const materialsService = {
+  list: () => (USE_MOCK ? mockMaterials.list() : api.get(M.list)),
+
+  addVideo: ({ title, url }) => (USE_MOCK ? mockMaterials.addVideo({ title, url }) : api.post(M.video, { title, url })),
+
+  addText: ({ title, body }) => (USE_MOCK ? mockMaterials.addText({ title, body }) : api.post(M.text, { title, body })),
+
+  // رفع PDF: بنبعت FormData (client.js بيتعرف عليها ومش بيحوّلها JSON). مهلة أطول (دقيقتين) لأن الملف ممكن يكون كبير.
+  uploadPdf: ({ file, title }) => {
+    if (USE_MOCK) return mockMaterials.uploadPdf({ file, title });
+    const form = new FormData();
+    form.append('file', file);
+    if (title) form.append('title', title);
+    return api.post(M.pdf, form, { timeoutMs: 120000 });
+  },
+
+  rename: (id, title) => (USE_MOCK ? mockMaterials.rename(id, title) : api.put(M.byId(id), { title })),
+  remove: (id) => (USE_MOCK ? mockMaterials.remove(id) : api.delete(M.byId(id))),
+
+  // الـ PDF محمي بتوكن، فمش ينفع نفتحه برابط مباشر: بنحمّله كـ Blob بالتوكن وبعدين نفتحه في تبويب جديد.
+  async openPdf(item) {
+    // التبويب بيتفتح فوراً (قبل الـ await) علشان المتصفح ما يعتبرهوش popup ويمنعه
+    const win = window.open('', '_blank');
+    if (!win) throw new Error('Please allow pop-ups to open the PDF.');
+    try {
+      const blob = USE_MOCK ? await mockMaterials.getPdf(item.id) : await api.blob(M.file(item.id));
+      const url = URL.createObjectURL(blob);
+      win.location.href = url;
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (err) {
+      win.close();
+      throw err;
+    }
+  },
+};

@@ -1,15 +1,23 @@
 // ===== كل مسارات الـ API في مكان واحد =====
-// لو اسم endpoint اتغير في الـ .NET، نعدّله هنا بس وباقي المشروع يفضل شغال.
-// ⚠️ المسارات دي افتراضية لحد ما نشوف الـ Swagger الحقيقي بتاعك.
+// الباك اند (BrightSteps.Api): /api/Auth و /api/Contact و /api/Dashboard و /api/Materials
+// البادئة /api بتتضاف تلقائياً من VITE_API_URL. (ASP.NET مش حساس لحالة الحروف)
 export const ENDPOINTS = {
-     auth: {
+  auth: {
     login: '/Auth/login',
     adminLogin: '/Auth/admin-login',
     register: '/Auth/register',
     forgotPassword: '/Auth/forgot-password',
     verifyCode: '/Auth/verify-code',
+    resetPassword: '/Auth/reset-password',
   },
-  contact: '/contact',                  // POST  رسالة "تواصل معنا"
-  // فئات الداشبورد: 3-5 / 5-8 / 8-12 / special-needs
-  dashboard: (ageGroup) => `/dashboard/${ageGroup}`, // GET
+  contact: '/Contact',                                // POST  رسالة "تواصل معنا"
+  dashboard: (ageGroup) => `/Dashboard/${ageGroup}`,  // GET (أدمن فقط): 3-5 / 5-8 / 8-12 / special-needs
+  materials: {
+    list: '/Materials',                               // GET   (أي مستخدم مسجّل)
+    video: '/Materials/video',                        // POST  { title, url }   (أدمن)
+    text: '/Materials/text',                          // POST  { title, body }  (أدمن)
+    pdf: '/Materials/pdf',                            // POST  multipart: file, title? (أدمن)
+    byId: (id) => `/Materials/${id}`,                 // PUT { title } / DELETE (أدمن)
+    file: (id) => `/Materials/${id}/file`,            // GET   ملف الـ PDF (بتوكن)
+  },
 };

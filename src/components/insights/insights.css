@@ -1,0 +1,36 @@
+/* ===== Today's Insights: كروت فوق + جراف الفئات على اليمين + 3 جرافات تحت ===== */
+.ins { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 430px); gap: 1.4rem; color: #0b1a3e; }
+.ins__lead h2 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; }
+.ins__lead > p { margin-bottom: 1.2rem; font-size: 1.2rem; }
+.ins__age { grid-column: 2; grid-row: 1; }
+.ins__row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; }
+
+.ins-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.ins-card { display: flex; flex-direction: column; gap: 0.3rem; min-height: 230px; padding: 1.2rem; border-radius: 20px; box-shadow: var(--shadow-soft); }
+.ins-card strong { font-size: 3rem; font-weight: 800; line-height: 1; }
+.ins-card h3 { font-size: 1.35rem; font-weight: 800; line-height: 1.15; }
+.ins-card p { font-size: 0.95rem; }
+.ins-card__delta { margin-top: auto; color: #1a8f4c; font-weight: 700; }
+.ins-card--a { background: #cddcf5; } .ins-card--b { background: #fbe29a; } .ins-card--c { background: #b9e3dc; }
+.ins-card--d { background: #0b1a3e; color: #fff; }
+
+.ins-chart { position: relative; display: flex; flex-direction: column; gap: 0.8rem; min-width: 0; padding: 1.2rem 1.4rem; background: #fff; border-radius: 22px; box-shadow: var(--shadow-soft); }
+.ins-chart h3 { font-size: 1.45rem; font-weight: 800; }
+.ins-chart__big { position: absolute; top: 3.4rem; right: 1.6rem; z-index: 1; font-size: 1.8rem; font-weight: 800; }
+.ins-chart__empty { padding: 2.5rem 0; text-align: center; color: #5b6b82; }
+.ins-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1.2rem; list-style: none; }
+.ins-legend li { display: flex; align-items: center; gap: 0.5rem; }
+.ins-legend i { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+
+@media (max-width: 1280px) {
+  .ins { grid-template-columns: minmax(0, 1fr); }
+  .ins__age { grid-column: 1; grid-row: auto; }
+}
+@media (max-width: 1000px) {
+  .ins-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ins__row { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 520px) {
+  .ins-cards { grid-template-columns: minmax(0, 1fr); }
+  .ins-card { min-height: 0; }
+}

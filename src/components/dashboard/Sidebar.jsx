@@ -6,8 +6,8 @@ import { AGE_GROUPS } from '../../data/dashboardContent.js';
 // أدوات الأدمن: اللي ليها "to" روابط فعلية، والباقي لسه أزرار شكلية (TODO لما نبني صفحاتها).
 const TOOLS = [
   { label: 'Upload Teaching Materials', Icon: Upload, to: '/admin/materials' },
-  { label: 'Special Needs Information', Icon: Heart },
-  { label: 'Reports & Follow-up', Icon: FileBarChart },
+  { label: 'Special Needs Information', Icon: Heart, to: '/admin/special-needs' },
+  { label: 'Reports & Follow-up', Icon: FileBarChart, to: '/admin/reports' },
 ];
 
 export default function Sidebar({ open, onClose }) {

@@ -1,0 +1,35 @@
+.sn { display: flex; flex-direction: column; gap: 1.2rem; color: #0b1a3e; }
+.sn__head { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem; }
+.sn__head h2 { padding-right: 1.2rem; border-right: 2px solid #c9d6e6; font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800; }
+.sn__head p { max-width: 380px; color: #4a5a72; }
+.sn__tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.sn-tab { display: flex; align-items: center; justify-content: center; gap: 0.6rem; padding: 1rem; border: 0; border-radius: 14px; box-shadow: var(--shadow-soft); font: 800 1.2rem var(--font-main); color: #0b1a3e; cursor: pointer; }
+.sn-tab[data-c='autism'] { background: #d6e9f8; } .sn-tab[data-c='down-syndrome'] { background: #c5e8e3; }
+.sn-tab[data-c='adhd'] { background: #f8cfcf; } .sn-tab[data-c='speech-delay'] { background: #d9e7fb; }
+.sn-tab[aria-selected='true'] { background: linear-gradient(90deg, #0b3d91, #1aa8e0); color: #fff; }
+.sn__main { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+.sn-menu { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.9rem; background: #fff; border: 2px solid #8fd0d8; border-radius: 20px; }
+.sn-menu button { display: flex; align-items: center; gap: 0.6rem; padding: 0.7rem 0.9rem; background: #eef2f7; border: 1px solid transparent; border-radius: 10px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1); font: 700 1rem var(--font-main); color: #0b1a3e; text-align: left; cursor: pointer; }
+.sn-menu button.is-active { border-color: #1f4f9e; }
+.sn__col { display: flex; flex-direction: column; gap: 1.2rem; min-width: 0; }
+.sn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
+.sn-card { padding: 1.2rem 1.4rem; background: #fff; border-radius: 18px; box-shadow: var(--shadow-soft); scroll-margin-top: 90px; }
+.sn-card.is-active { outline: 2px solid #1f4f9e; }
+.sn-card h3 { margin-bottom: 0.6rem; font-size: 1.45rem; font-weight: 800; }
+.sn-card--about { background: #fcf3c8; } .sn-card--tips { background: #fde8cc; }
+.sn-card p { margin-bottom: 0.5rem; line-height: 1.55; }
+.sn-card ul { padding-left: 1.3rem; line-height: 1.6; }
+.sn-card--tips ul { list-style: none; padding-left: 0; }
+.sn-card--tips li::before { content: '✔ '; color: #1a8f4c; font-weight: 800; }
+.sn-empty { color: #5b6b82; }
+.sn-add { align-self: flex-start; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.8rem 1.8rem; background: linear-gradient(90deg, #1b86c9, #19b3b8); border: 0; border-radius: 999px; box-shadow: var(--shadow-soft); font: 700 1.1rem var(--font-main); color: #fff; cursor: pointer; }
+.sn-form { display: flex; flex-direction: column; gap: 0.8rem; padding: 1.2rem 1.4rem; background: #fff; border-radius: 18px; box-shadow: var(--shadow-soft); }
+.sn-form select, .sn-form textarea { width: 100%; padding: 0.7rem 0.9rem; border: 1px solid #b9c7d8; border-radius: 10px; font: 500 1rem var(--font-main); }
+.sn-form textarea { min-height: 150px; resize: vertical; }
+.sn-form small { color: #5b6b82; }
+.sn-form__row { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+.sn-btn { padding: 0.65rem 1.4rem; border: 0; border-radius: 10px; background: #0d2a63; color: #fff; font: 700 1rem var(--font-main); cursor: pointer; }
+.sn-btn--ghost { background: #eef3fa; color: #0b1a3e; border: 1px solid #b9c9de; }
+.sn-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+@media (max-width: 1100px) { .sn__main { grid-template-columns: minmax(0, 1fr); } .sn-menu { flex-direction: row; flex-wrap: wrap; } .sn-menu button { flex: 1 1 170px; } }
+@media (max-width: 900px) { .sn__tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sn-grid { grid-template-columns: minmax(0, 1fr); } .sn__head h2 { border-right: 0; padding-right: 0; } }

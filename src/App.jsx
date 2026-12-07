@@ -10,6 +10,8 @@ import DashboardPage from './pages/DashboardPage.jsx';
 import AdminMaterialsPage from './pages/AdminMaterialsPage.jsx';
 import InsightsPage from './pages/InsightsPage.jsx';
 import LogoutPage from './pages/LogoutPage.jsx';
+import AdminReportsPage from './pages/AdminReportsPage.jsx';
+import AdminSpecialNeedsPage from './pages/AdminSpecialNeedsPage.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
 
 // لو الـ API رجّع 401 (التوكن انتهى)، client.js بيطلق الحدث ده، وإحنا بنحوّل المستخدم لصفحة الدخول.
@@ -51,6 +53,14 @@ export default function App() {
         <Route
           path="/admin/logout"
           element={<ProtectedRoute role="Admin" loginPath="/admin/login"><LogoutPage /></ProtectedRoute>}
+        />
+        <Route
+          path="/admin/reports"
+          element={<ProtectedRoute role="Admin" loginPath="/admin/login"><AdminReportsPage /></ProtectedRoute>}
+        />
+        <Route
+          path="/admin/special-needs"
+          element={<ProtectedRoute role="Admin" loginPath="/admin/login"><AdminSpecialNeedsPage /></ProtectedRoute>}
         />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -12,6 +12,12 @@ export const ENDPOINTS = {
   },
   contact: '/Contact',                                // POST  رسالة "تواصل معنا"
   dashboard: (ageGroup) => `/Dashboard/${ageGroup}`,  // GET (أدمن فقط): 3-5 / 5-8 / 8-12 / special-needs
+  insights: '/Insights',                              // GET (أدمن): Today's Insights
+  reports: { list: '/Reports', nextAppointment: '/Appointments/next' },   // GET (أدمن)
+  specialNeeds: {
+    byCondition: (c) => `/SpecialNeeds/${c}`,         // GET   كل أقسام الحالة
+    section: (c, s) => `/SpecialNeeds/${c}/${s}`,     // PUT   { body }  (أدمن)
+  },
   materials: {
     list: '/Materials',                               // GET   (أي مستخدم مسجّل)
     video: '/Materials/video',                        // POST  { title, url }   (أدمن)

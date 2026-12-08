@@ -7,7 +7,7 @@
 .adm-side { background: #0b1a3e; color: #fff; display: flex; flex-direction: column; gap: 0.4rem; padding: 1.2rem 1rem; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
 .adm-side__brand { display: flex; align-items: center; gap: 0.8rem; padding: 0.2rem 0.4rem 1.4rem; }
 .adm-side__icon { width: 52px; height: 52px; flex-shrink: 0; display: grid; place-items: center; background: #fff; border-radius: 14px; }
-.adm-side__icon img { width: 40px; height: 40px; object-fit: contain; }
+.adm-side__icon img { width: 48px; height: 48px; object-fit: contain; }
 .adm-side__name { font-size: 1.45rem; font-weight: 800; }
 .adm-side__nav { display: flex; flex-direction: column; gap: 0.3rem; }
 .adm-side__item { display: flex; align-items: center; gap: 0.9rem; width: 100%; padding: 0.8rem 1rem; border: 0; border-radius: 12px; background: none; color: #e8eefc; font: 500 1.05rem var(--font-main); text-align: left; cursor: pointer; }

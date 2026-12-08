@@ -26,13 +26,16 @@ export const materialsService = {
   rename: (id, title) => (USE_MOCK ? mockMaterials.rename(id, title) : api.put(M.byId(id), { title })),
   remove: (id) => (USE_MOCK ? mockMaterials.remove(id) : api.delete(M.byId(id))),
 
-  // الـ PDF محمي بتوكن، فمش ينفع نفتحه برابط مباشر: بنحمّله كـ Blob بالتوكن وبعدين نفتحه في تبويب جديد.
+  // الـ PDF محمي بتوكن، فمش ينفع نفتحه برابط مباشر: بنحمّله كـ Blob بالتوكن
+  // (صفحة القراءة بتستخدمه لعرض المستند جوه الصفحة، وفتحه في تاب جديد)
+  getPdfBlob: (id) => (USE_MOCK ? mockMaterials.getPdf(id) : api.blob(M.file(id))),
+
   async openPdf(item) {
     // التبويب بيتفتح فوراً (قبل الـ await) علشان المتصفح ما يعتبرهوش popup ويمنعه
     const win = window.open('', '_blank');
     if (!win) throw new Error('Please allow pop-ups to open the PDF.');
     try {
-      const blob = USE_MOCK ? await mockMaterials.getPdf(item.id) : await api.blob(M.file(item.id));
+      const blob = await materialsService.getPdfBlob(item.id);
       const url = URL.createObjectURL(blob);
       win.location.href = url;
       setTimeout(() => URL.revokeObjectURL(url), 60000);

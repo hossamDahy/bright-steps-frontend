@@ -1,0 +1,58 @@
+/* ===== صفحة قراءة المادة (Material viewer) =====
+   شريط علوي بسيط (رجوع + أكشنز) وبعده المستند على "ورقة" بعرض الصفحة،
+   بدل ما الـ PDF يتفتح في تاب لوحده بالـ viewer بتاع المتصفح وشريط ضيق في النص.
+   كل الألوان من الـ tokens في styles/variables.css علشان أي تعديل تصميم يبقى من مكان واحد. */
+
+.mv { min-height: 100vh; background: var(--color-bg); display: flex; flex-direction: column; }
+
+/* ===== الشريط العلوي ===== */
+.mv__bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 1rem; padding: 0.7rem clamp(1rem, 3vw, 2rem); background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); }
+.mv__back { display: inline-flex; align-items: center; gap: 0.4rem; border: 0; background: #eef3fa; color: var(--color-navy); border-radius: var(--radius-pill); padding: 0.55rem 1.1rem; font: 800 0.95rem var(--font-main); cursor: pointer; }
+.mv__back:hover { background: #e2ebf7; }
+.mv__logo { height: 42px; width: auto; }
+.mv__actions { margin-left: auto; display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
+.mv__btn { display: inline-flex; align-items: center; gap: 0.4rem; border: 0; border-radius: var(--radius-pill); padding: 0.6rem 1.15rem; font: 800 0.95rem var(--font-main); cursor: pointer; background: var(--color-navy); color: #fff; text-decoration: none; }
+.mv__btn--ghost { background: #eef3fa; color: var(--color-navy); }
+.mv__btn:hover { transform: translateY(-1px); }
+.mv__btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+/* ===== المحتوى ===== */
+.mv__main { flex: 1; width: 100%; max-width: 1140px; margin: 0 auto; padding: clamp(1rem, 2.5vw, 2rem) clamp(0.8rem, 2.5vw, 2rem) 3rem; display: flex; flex-direction: column; gap: 1.2rem; }
+
+.mv__head { display: flex; flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+.mv__title { font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 800; color: var(--color-navy); line-height: 1.2; }
+.mv__meta { color: #5b6b82; font-weight: 600; }
+.mv__note { color: #5b6b82; font-weight: 600; }
+.mv__hint { color: #5b6b82; font-weight: 600; font-size: 0.9rem; }
+.mv__error { background: #fdeaea; color: #b03a2e; border-radius: 14px; padding: 0.8rem 1rem; font-weight: 700; }
+
+/* ===== ورقة الـ PDF =====
+   الفريم بياخد عرض الصفحة وارتفاع الشاشة، والمستند بيترسم fit-width جواه،
+   فمفيش الهوامش الرمادية الكبيرة اللي كانت في تاب المتصفح. */
+/* الفريم أوسع من الكارت بـ 32px ومسحوب 16px لكل ناحية: ده بيقصّ الحافة الغامقة
+   اللي بيعملها عارض الـ PDF بتاع المتصفح حوالين الصفحة، فالمستند بيبان على ورقة بيضا
+   بحدود فاتحة زي باقي الشاشات، بدل ما يبان جواه إطار أسود. */
+.mv__paper { position: relative; height: clamp(520px, calc(100vh - 250px), 1240px); background: #fff; border: 1px solid #e6ecf5; border-radius: 18px; box-shadow: var(--shadow-soft); padding: 0; overflow: hidden; }
+.mv__frame { position: absolute; inset: -16px; display: block; width: calc(100% + 32px); height: calc(100% + 32px); border: 0; border-radius: 0; background: #fff; }
+
+/* ===== النص ===== */
+.mv__prose { width: 100%; max-width: 68ch; margin-inline: auto; background: #fff; border-radius: 18px; box-shadow: var(--shadow-soft); padding: clamp(1.2rem, 3vw, 2.2rem); color: #22304a; font-size: 1.05rem; line-height: 1.85; }
+.mv__prose p { margin: 0 0 0.9rem; }
+.mv__prose p:last-child { margin-bottom: 0; }
+.mv__prose ul { margin: 0 0 1rem; padding-inline-start: 1.3rem; display: flex; flex-direction: column; gap: 0.45rem; }
+.mv__prose li::marker { color: var(--color-teal); }
+.mv__prose > :last-child { margin-bottom: 0; }   /* الكارت يبقى على قد المحتوى بالظبط */
+
+/* ===== الفيديو ===== */
+.mv__video { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 18px; overflow: hidden; box-shadow: var(--shadow-soft); }
+.mv__video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* ===== Responsive ===== */
+@media (max-width: 640px) {
+  .mv__bar { flex-wrap: wrap; }
+  .mv__logo { display: none; }
+  .mv__actions { width: 100%; }
+  .mv__btn { flex: 1; justify-content: center; white-space: nowrap; font-size: 0.85rem; padding: 0.6rem 0.8rem; }
+  /* نسبة صفحة A4: الكارت بيبقى على قد الصفحة بالظبط، فمفيش فراغ غامق تحت المستند */
+  .mv__paper { height: auto; aspect-ratio: 210 / 297; }
+}

@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { materialsService } from '../../api/materialsService.js';
-import RichText from '../materials/RichText.jsx';
 import '../materials/materials.css';
 
 const LABEL = { Video: 'Video', Pdf: 'PDF', Text: 'Tip' };
-const isHttp = (u) => /^https?:\/\//i.test(u ?? '');
+const ACTION = { Video: 'Watch', Pdf: 'Open PDF', Text: 'Read' };
 
-// قسم "Teaching Materials" في الصفحة الرئيسية لولي الأمر: بيعرض كل اللي الأدمن رفعه (فيديو / PDF / نص).
+// قسم "Teaching Materials" في الصفحة الرئيسية لولي الأمر.
+// كل كارت بيفتح صفحة القراءة /materials/:id — وهي اللي فيها عرض المستند
+// بعرض الصفحة + زرار التحميل + الفتح في تاب جديد (بدل ما الـ PDF يتفتح لوحده).
 export default function MaterialsSection() {
   const [state, setState] = useState({ loading: true, error: '', items: [] });
-  const [msg, setMsg] = useState('');
 
   useEffect(() => {
     let ignore = false;
@@ -19,22 +20,20 @@ export default function MaterialsSection() {
     return () => { ignore = true; };
   }, []);
 
-  const openPdf = (m) => { setMsg(''); materialsService.openPdf(m).catch((err) => setMsg(err.message)); };
-
   return (
     <section className="mat-user" aria-labelledby="mat-user-title">
       <h2 id="mat-user-title">Teaching Materials</h2>
-      {(state.error || msg) && <p role="alert" className="mat-msg mat-msg--err">{state.error || msg}</p>}
-      {!state.loading && !state.error && !state.items.length && <p className="mat-user__empty">No materials yet. New resources will appear here.</p>}
+      {state.error && <p role="alert" className="mat-msg mat-msg--err">{state.error}</p>}
+      {!state.loading && !state.error && !state.items.length && (
+        <p className="mat-user__empty">No materials yet. New resources will appear here.</p>
+      )}
       <div className="mat-user__grid">
         {state.items.map((m) => (
           <article key={m.id} className="mat-user__card">
             <span className={`mat-pill mat-pill--${m.type}`}>{LABEL[m.type] ?? m.type}</span>
             <h3>{m.title}</h3>
-            {m.type !== 'Text' && <p>{m.description}</p>}
-            {m.type === 'Video' && isHttp(m.url) && <a className="mat-btn" href={m.url} target="_blank" rel="noopener noreferrer">Watch video</a>}
-            {m.type === 'Pdf' && <button type="button" className="mat-btn" onClick={() => openPdf(m)}>Open PDF</button>}
-            {m.type === 'Text' && <details><summary>Read</summary><RichText text={m.body ?? ''} /></details>}
+            {m.type !== 'Text' && m.description && <p>{m.description}</p>}
+            <Link className="mat-btn" to={`/materials/${m.id}`}>{ACTION[m.type] ?? 'Open'}</Link>
           </article>
         ))}
       </div>

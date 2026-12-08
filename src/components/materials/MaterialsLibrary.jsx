@@ -1,23 +1,24 @@
 import { Fragment, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Eye, Pencil, Trash2 } from 'lucide-react';
 import { materialsService } from '../../api/materialsService.js';
 import RichText from './RichText.jsx';
 
 const fmtDate = (iso) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 const LABEL = { Video: 'Video', Pdf: 'PDF', Text: 'Text' };
-const isHttp = (u) => /^https?:\/\//i.test(u ?? '');
 
 export default function MaterialsLibrary({ items, loading, error, onChanged }) {
+  const navigate = useNavigate();
   const [openId, setOpenId] = useState(null); // صف النص المفتوح
   const [msg, setMsg] = useState('');
 
   // أي خطأ في View/Edit/Delete بيظهر كرسالة فوق الجدول بدل ما يوقف الصفحة
   const guard = async (fn) => { setMsg(''); try { await fn(); } catch (err) { setMsg(err.message); } };
 
+  // الفتح بقى على صفحة القراءة الموحّدة (نفس تجربة ولي الأمر) بدل تاب الـ PDF الخام
   const view = (m) => guard(async () => {
-    if (m.type === 'Pdf') await materialsService.openPdf(m);
-    else if (m.type === 'Video' && isHttp(m.url)) window.open(m.url, '_blank', 'noopener,noreferrer');
-    else setOpenId(openId === m.id ? null : m.id);
+    if (m.type === 'Text') setOpenId(openId === m.id ? null : m.id);
+    else navigate(`/materials/${m.id}`);
   });
   const rename = (m) => guard(async () => {
     const title = window.prompt('New title', m.title)?.trim();

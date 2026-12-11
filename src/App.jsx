@@ -14,6 +14,7 @@ import AdminReportsPage from './pages/AdminReportsPage.jsx';
 import AdminSpecialNeedsPage from './pages/AdminSpecialNeedsPage.jsx';
 import AdminDoctorsPage from './pages/AdminDoctorsPage.jsx';
 import MaterialViewerPage from './pages/MaterialViewerPage.jsx';
+import ChildProfilePage from './pages/ChildProfilePage.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
 import { authService } from './api/authService.js';
 
@@ -48,6 +49,10 @@ export default function App() {
 
         {/* للمستخدم المسجّل (ولي الأمر) */}
         <Route path="/home" element={<ProtectedRoute><UserHomePage /></ProtectedRoute>} />
+
+        {/* ملف الطفل (شاشة Kids Profile في التطبيق) — بتفتح من كارت Child's Profile */}
+        <Route path="/child-profile" element={<ProtectedRoute><ChildProfilePage /></ProtectedRoute>} />
+        <Route path="/child-profile/:id" element={<ProtectedRoute><ChildProfilePage /></ProtectedRoute>} />
 
         {/* صفحة قراءة المادة (فيديو/PDF/نص) — بتفتح من كروت Teaching Materials ومن مكتبة الأدمن */}
         <Route path="/materials/:id" element={<ProtectedRoute><MaterialViewerPage /></ProtectedRoute>} />

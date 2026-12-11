@@ -42,17 +42,54 @@ function ageFrom(iso) {
   return age >= 0 ? age : null;
 }
 
+// عناوين حالات الخطأ: كل نوع ليه عنوان بيقول للمستخدم إيه اللي حصل بالظبط
+const ERROR_TITLES = {
+  auth: 'You are signed out.',
+  empty: 'No child profile yet.',
+  network: 'The server did not answer.',
+  server: 'The server had a problem.',
+  other: 'Couldn\'t load the child profile.',
+};
+
+// هيكل تحميل (skeleton) بنفس شكل الكارت بدل سطر "Loading" عريان:
+// صورة + سطرين + 4 صفوف حقول في الكارت الأول، وسطر + شبكة صور في الكارت التاني.
+function CpSkeleton() {
+  return (
+    <div className="cp__skeleton">
+      <span className="cp__sr" role="status">Loading the child profile...</span>
+      <section className="cp__card cp__card--skeleton" aria-hidden="true">
+        <div className="cp-skel__identity">
+          <span className="cp-skel cp-skel--avatar" />
+          <span className="cp-skel__lines">
+            <span className="cp-skel cp-skel--line cp-skel--w60" />
+            <span className="cp-skel cp-skel--line cp-skel--w40" />
+          </span>
+        </div>
+        <div className="cp-skel__rows">
+          {[0, 1, 2, 3].map((i) => <span key={i} className="cp-skel cp-skel--row" />)}
+        </div>
+      </section>
+      <section className="cp__card cp__card--skeleton" aria-hidden="true">
+        <span className="cp-skel cp-skel--line cp-skel--w50" />
+        <div className="cp-skel__grid">
+          {[0, 1, 2, 3, 4, 5].map((i) => <span key={i} className="cp-skel cp-skel--tile" />)}
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export default function ChildProfilePage() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const [state, setState] = useState({ loading: true, error: '', child: null, parent: null });
+  const [state, setState] = useState({ loading: true, error: '', errorKind: '', child: null, parent: null });
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState({ text: '', error: false });
 
   const load = useCallback(async () => {
-    setState((s) => ({ ...s, loading: true, error: '' }));
+    setState({ loading: true, error: '', errorKind: '', child: null, parent: null });
     setNote({ text: '', error: false });
     try {
       let raw;
@@ -61,7 +98,12 @@ export default function ChildProfilePage() {
       } else {
         const list = await childrenService.list();
         raw = Array.isArray(list) ? list[0] : list;
-        if (!raw) throw new Error('No children found. Add a child first, then open this page again.');
+        if (!raw) {
+          // مش خطأ سيرفر: الحساب مفيهوش طفل لسه — ليها حالة منفصلة ورسالة مختلفة
+          const empty = new Error('No child is linked to this account yet.');
+          empty.kind = 'empty';
+          throw empty;
+        }
       }
 
       const child = mapChild(raw);
@@ -80,10 +122,21 @@ export default function ChildProfilePage() {
         avatarId: child.avatarId,
       });
     } catch (err) {
-      setState({ loading: false, error: err.message, child: null, parent: null });
+      const status = Number(err?.status) || 0;
+      // 401/403 = الجلسة خلصت أو الحساب مالوش وصول: نحوّله لصفحة الدخول بدل ما يفضل على الشاشة
+      if (status === 401 || status === 403) {
+        setState({ loading: false, error: 'Your session ended. Taking you to the login page...', errorKind: 'auth', child: null, parent: null });
+        setForm(null);
+        navigate('/login', { replace: true });
+        return;
+      }
+      const kind = err?.kind === 'empty'
+        ? 'empty'
+        : status >= 500 ? 'server' : status === 0 ? 'network' : 'other';
+      setState({ loading: false, error: err?.message || 'Something went wrong.', errorKind: kind, child: null, parent: null });
       setForm(null);
     }
-  }, [id]);
+  }, [id, navigate]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -96,13 +149,14 @@ export default function ChildProfilePage() {
     if (!form.name.trim()) { setNote({ text: 'Child name is required.', error: true }); return; }
     setSaving(true);
     try {
+      // UpdateChildDto في الـ API: { name, gender, birthDate, conditionType, avatarId }
+      // و AvatarId عندهم string مش رقم، فبنبعته نص. parentId مش جزء من الـ DTO (بيتحدد من التوكن).
       const payload = {
         name: form.name.trim(),
         gender: form.gender,
         birthDate: form.birthDate || null,
         conditionType: form.conditionType.trim(),
-        avatarId: Number(form.avatarId),
-        parentId: state.child?.parentId ?? null,
+        avatarId: String(form.avatarId),
       };
       await childrenService.update(state.child.childId, payload);
       setState((s) => ({ ...s, child: { ...s.child, ...payload } }));
@@ -125,13 +179,25 @@ export default function ChildProfilePage() {
       </header>
 
       <main className="cp__main">
-        {state.loading && <p className="cp__state">Loading the child profile...</p>}
+        {state.loading && <CpSkeleton />}
 
         {!state.loading && state.error && !form && (
           <div className="cp__state cp__state--error" role="alert">
-            <strong>Couldn&apos;t load the child profile.</strong>
+            <strong>{ERROR_TITLES[state.errorKind] || ERROR_TITLES.other}</strong>
             <span>{state.error}</span>
-            <button type="button" className="cp__retry" onClick={load}>Try again</button>
+            {state.errorKind === 'auth' && (
+              <button type="button" className="cp__retry" onClick={() => navigate('/login', { replace: true })}>
+                Go to the login page
+              </button>
+            )}
+            {state.errorKind === 'empty' && (
+              <span className="cp__state-hint">
+                A child profile is created from the parent account in the app. Once one exists, this page fills in.
+              </span>
+            )}
+            {state.errorKind !== 'auth' && state.errorKind !== 'empty' && (
+              <button type="button" className="cp__retry" onClick={load}>Try again</button>
+            )}
           </div>
         )}
 

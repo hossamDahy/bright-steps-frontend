@@ -26,6 +26,13 @@ export const ENDPOINTS = {
     governorates: '/Governorates',                    // GET   لستة فلاتر Location
     specialties: '/Specialties',                      // GET   لستة فلاتر Doctor Type
   },
+  children: {
+    list: '/Children',                                // GET   (أدمن/ولي أمر): كل الأطفال
+    byId: (id) => `/Children/${id}`,                  // GET / PUT  بيانات الطفل
+  },
+  parents: {
+    byId: (id) => `/Parents/${id}`,                   // GET   (أدمن/ولي أمر): FullName, Email, Phone
+  },
   materials: {
     list: '/Materials',                               // GET   (أي مستخدم مسجّل)
     video: '/Materials/video',                        // POST  { title, url }   (أدمن)

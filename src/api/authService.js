@@ -40,7 +40,18 @@ export const authService = {
     login: (c) => loginWith(ENDPOINTS.auth.login, { email: c.email, password: c.password }, mockAuth.login),
 
     adminLogin: async (c) => {
-        const user = await loginWith(ENDPOINTS.auth.adminLogin, { email: c.email, password: c.password }, mockAuth.adminLogin);
+        const creds = { email: c.email, password: c.password };
+        let user;
+        try {
+            user = await loginWith(ENDPOINTS.auth.adminLogin, creds, mockAuth.adminLogin);
+        } catch (err) {
+            // الباك اند بيرمي 500 على /Auth/admin-login بدل 401 (باج من ناحية السيرفر).
+            // كحل مؤقت: بنجرّب /Auth/login العادي، وبعدين نتأكد من الدور هنا.
+            // أول ما السيرفر يتصلح، الفرع ده مش هيتنفّذ خالص.
+            if (USE_MOCK || err?.status !== 500) throw err;
+            console.warn('[authService] /Auth/admin-login failed with 500, retrying through /Auth/login');
+            user = await loginWith(ENDPOINTS.auth.login, creds, mockAuth.adminLogin);
+        }
         // حزام أمان في الواجهة: لو السيرفر قَبِل حساب مش أدمن، ما ندخلوش (والـ .NET لازم يرفضه من عنده برضه)
         if (!authService.hasRole('Admin')) {
             tokenStorage.clear();

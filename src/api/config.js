@@ -18,6 +18,14 @@ export const ENDPOINTS = {
     byCondition: (c) => `/SpecialNeeds/${c}`,         // GET   كل أقسام الحالة
     section: (c, s) => `/SpecialNeeds/${c}/${s}`,     // PUT   { body }  (أدمن)
   },
+  doctors: {
+    list: '/Doctors',                                 // GET   ?govId&specialtyId&search
+    create: '/Doctors',                               // POST  بيانات الطبيب
+    byId: (id) => `/Doctors/${id}`,                   // PUT / DELETE
+    photo: (id) => `/Doctors/${id}/photo`,            // POST multipart: file  (أدمن) — بيرجّع photoUrl
+    governorates: '/Governorates',                    // GET   لستة فلاتر Location
+    specialties: '/Specialties',                      // GET   لستة فلاتر Doctor Type
+  },
   materials: {
     list: '/Materials',                               // GET   (أي مستخدم مسجّل)
     video: '/Materials/video',                        // POST  { title, url }   (أدمن)

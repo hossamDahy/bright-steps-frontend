@@ -1,0 +1,145 @@
+/* ===== Doctors & Appointments (لوحة الأدمن) =====
+   نفس لغة التصميم بتاعة باقي الصفحات: كروت بيضاء، ظل خفيف، أزرار كحلي،
+   وكروت إحصائية ملوّنة زي صفحة المواد. */
+
+.doc { display: flex; flex-direction: column; gap: 1.2rem; }
+
+.doc__head { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem; }
+.doc__head h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 800; }
+.doc__head p { max-width: 460px; padding-left: 1.2rem; border-left: 2px solid #c9d6e6; color: #4a5a72; }
+
+/* كروت الإحصائيات */
+.doc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
+.doc-stat { display: flex; align-items: center; gap: 0.9rem; padding: 1rem 1.2rem; background: #fff; border-radius: 18px; box-shadow: var(--shadow-soft); }
+.doc-stat strong { display: block; font-size: 1.5rem; font-weight: 800; color: var(--color-navy); }
+.doc-stat span { font-size: 0.85rem; color: #5a6b83; }
+.doc-stat__icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; color: #fff; }
+.doc-stat__icon--navy { background: var(--color-navy); color: #fff; }
+.doc-stat__icon--teal { background: var(--color-teal); color: #fff; }
+.doc-stat__icon--yellow { background: var(--color-yellow); color: var(--color-navy); }
+/* كارت متوسط التقييم: كحلي + نجمة صفراء من البالِت (كان برتقالي والنجمة عليه بتقرا كعلم) */
+.doc-stat__icon--rating { background: var(--color-navy); color: var(--color-yellow); }
+
+/* شريط الفلاتر */
+.doc-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; padding: 0.9rem 1rem; background: #fff; border-radius: 18px; box-shadow: var(--shadow-soft); }
+.doc-bar__search { display: flex; align-items: center; gap: 0.5rem; flex: 1 1 280px; min-width: 220px; padding: 0.55rem 0.9rem; border: 1px solid #c9d6e6; border-radius: 10px; color: #7a8aa1; }
+.doc-bar__search input { width: 100%; border: 0; outline: 0; font: 500 1rem var(--font-main); background: transparent; }
+.doc-bar__select { padding: 0.6rem 0.8rem; border: 1px solid #c9d6e6; border-radius: 10px; background: #fff; font: 500 0.95rem var(--font-main); color: #0b1a3e; }
+.doc-bar__reset { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.5rem 0.8rem; border: 0; border-radius: 8px; background: #dfe8f5; font: 600 0.9rem var(--font-main); color: #0b1a3e; cursor: pointer; }
+.doc-bar__count { margin-left: auto; color: #5a6b83; font-weight: 600; font-size: 0.9rem; }
+
+.doc-btn { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.65rem 1.2rem; border: 0; border-radius: 10px; background: #0d2a63; color: #fff; font: 700 1rem var(--font-main); cursor: pointer; }
+.doc-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.doc-btn--ghost { background: #dfe8f5; color: #0b1a3e; }
+
+/* الجدول */
+.doc-lib { background: #fff; border-radius: 22px; box-shadow: var(--shadow-soft); overflow: hidden; }
+.doc-lib h3 { padding: 1rem 1.4rem; font-size: 1.4rem; font-weight: 800; }
+.doc-lib__scroll { overflow-x: auto; }
+.doc-table { width: 100%; min-width: 880px; border-collapse: collapse; }
+.doc-table th { padding: 0.8rem 0.6rem; background: #dce8f5; text-align: left; font-size: 0.88rem; white-space: nowrap; }
+.doc-table td { padding: 0.8rem 0.6rem; border-top: 1px solid #e3ebf4; vertical-align: middle; font-size: 0.92rem; }
+.doc-table td:nth-child(3), .doc-table td:nth-child(4), .doc-table td:nth-child(6) { white-space: nowrap; }
+.doc-who { display: flex; align-items: center; gap: 0.7rem; }
+.doc-who small { display: block; font-size: 0.75rem; }
+.doc-who strong { white-space: nowrap; }
+.doc-avatar { display: grid; place-items: center; width: 40px; height: 40px; overflow: hidden; border-radius: 50%; background: #e8f1fb; color: var(--color-navy); font-weight: 800; }
+.doc-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.doc-off { color: #c0392b; font-weight: 600; }
+.doc-pill { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 8px; background: #e8f1fb; color: var(--color-navy); font-weight: 700; font-size: 0.85rem; }
+.doc-rate { display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 700; color: #b07c00; white-space: nowrap; }
+.doc-muted { color: #8b9ab0; font-size: 0.8rem; margin-left: 0.3rem; white-space: nowrap; }
+.doc-muted--block { display: block; margin-left: 0; white-space: normal; }
+.doc-link { display: inline-flex; align-items: center; gap: 0.3rem; max-width: 116px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--color-teal); font-weight: 600; text-decoration: none; }
+.doc-link:hover { text-decoration: underline; }
+.doc-actions { display: flex; flex-wrap: nowrap; gap: 0.35rem; }
+.doc-act { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.4rem 0.6rem; border: 0; border-radius: 8px; font: 600 0.9rem var(--font-main); color: #0b1a3e; cursor: pointer; white-space: nowrap; }
+.doc-act--view { background: #dfe8f5; }
+.doc-act--edit { background: #c8ecec; }
+.doc-act--del { background: #f8d4d4; }
+.doc-empty { padding: 1.6rem; text-align: center; color: #5a6b83; }
+
+.doc-msg { font-weight: 600; font-size: 0.95rem; }
+.doc-msg--ok { color: #1a8f4c; }
+.doc-msg--err { color: #c0392b; }
+.doc-msg--warn { color: #b07c00; }
+
+/* المودال (إضافة/تعديل + معاينة) */
+.doc-modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1rem; }
+.doc-modal__backdrop { position: absolute; inset: 0; border: 0; background: rgba(11, 26, 62, 0.45); cursor: pointer; }
+.doc-modal__box { position: relative; width: min(760px, 100%); max-height: 92vh; overflow-y: auto; padding: 1.4rem; background: #fff; border-radius: 22px; box-shadow: 0 18px 40px rgba(11, 26, 62, 0.3); }
+.doc-modal__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.doc-modal__head h3 { font-size: 1.4rem; font-weight: 800; }
+.doc-modal__x { border: 0; background: transparent; color: #0b1a3e; cursor: pointer; }
+.doc-modal__foot { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.2rem; }
+
+.doc-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+.doc-field { display: flex; flex-direction: column; gap: 0.35rem; }
+.doc-field > span { font-weight: 700; font-size: 0.9rem; color: #0b1a3e; }
+.doc-field input, .doc-field select, .doc-field textarea {
+  width: 100%; padding: 0.6rem 0.8rem; border: 1px solid #b9c7d8; border-radius: 10px;
+  background: #fff; font: 500 0.95rem var(--font-main); color: #0b1a3e;
+}
+.doc-field textarea { resize: vertical; }
+.doc-field--wide, .doc-check { grid-column: 1 / -1; }
+.doc-inline { display: flex; align-items: center; gap: 0.5rem; }
+.doc-inline small { color: #5a6b83; }
+.doc-check { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: #0b1a3e; }
+.doc-check input { width: 18px; height: 18px; }
+
+/* اختيار صورة الدكتور: مربع معاينة + اختيار من الجهاز + استبدال/مسح + لينك كخيار ثانوي */
+.doc-photo { display: flex; align-items: flex-start; gap: 0.9rem; }
+.doc-photo__box {
+  display: grid; place-items: center; flex: 0 0 84px; width: 84px; height: 84px; overflow: hidden;
+  border: 1px dashed #b9c7d8; border-radius: 16px; background: var(--tint-blue); color: var(--color-navy);
+}
+.doc-photo__box.is-filled { border-style: solid; border-color: #dbe6f3; background: #fff; }
+.doc-photo__box img { width: 100%; height: 100%; object-fit: cover; }
+.doc-photo__side { display: flex; flex-direction: column; gap: 0.45rem; min-width: 0; flex: 1 1 auto; }
+.doc-photo__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+.doc-photo__file { display: none; }
+.doc-photo__btn {
+  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.8rem; border: 0; border-radius: 10px;
+  background: var(--color-navy); color: #fff; font: 600 0.88rem var(--font-main); cursor: pointer;
+}
+.doc-photo__btn:disabled { opacity: 0.65; cursor: default; }
+.doc-photo__btn--ghost { background: #eef2f8; color: var(--color-navy); }
+.doc-photo__toggle {
+  display: inline-flex; align-items: center; gap: 0.3rem; padding: 0; border: 0; background: none;
+  color: var(--color-teal); font: 600 0.82rem var(--font-main); cursor: pointer;
+}
+.doc-photo__url { width: 100%; padding: 0.55rem 0.8rem; border: 1px solid #b9c7d8; border-radius: 10px; font: 500 0.9rem var(--font-main); color: #0b1a3e; }
+.doc-photo__hint { margin: 0; color: #5a6b83; font-size: 0.78rem; }
+.doc-photo__error { margin: 0; color: #c0392b; font-size: 0.82rem; font-weight: 600; }
+
+.doc-slot { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
+.doc-slot input[type='date'] { flex: 0 0 165px; }
+.doc-slot__del { border: 0; border-radius: 8px; background: #f8d4d4; color: #0b1a3e; padding: 0 0.6rem; cursor: pointer; }
+.doc-slot__add { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.45rem 0.8rem; border: 1px dashed #1e3a7a; border-radius: 10px; background: #f6f9fd; font: 600 0.9rem var(--font-main); color: var(--color-navy); cursor: pointer; }
+
+/* معاينة صفحة الدكتور زي التطبيق */
+.doc-preview { position: relative; display: flex; flex-direction: column; gap: 0.8rem; width: min(420px, 100%); max-height: 92vh; overflow-y: auto; }
+.doc-preview__bar { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.6rem 0.9rem; background: #fff; border-radius: 14px; box-shadow: var(--shadow-soft); }
+.doc-preview__bar > div { display: flex; align-items: center; gap: 0.4rem; }
+.doc-phone { display: flex; flex-direction: column; gap: 0.8rem; padding: 0.9rem; background: #eef5fc; border-radius: 26px; box-shadow: 0 18px 40px rgba(11, 26, 62, 0.3); }
+.doc-phone__hero { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 1rem; text-align: center; background: linear-gradient(180deg, #d8ecfb, #eaf5ff); border-radius: 20px; }
+.doc-phone__photo { display: grid; place-items: center; width: 74px; height: 74px; overflow: hidden; border-radius: 50%; background: #fff; color: var(--color-navy); font-weight: 800; font-size: 1.4rem; box-shadow: var(--shadow-soft); }
+.doc-phone__photo img { width: 100%; height: 100%; object-fit: cover; }
+.doc-phone__hero h4 { margin-top: 0.4rem; font-size: 1.25rem; font-weight: 800; color: var(--color-navy); }
+.doc-phone__hero p { color: var(--color-teal); font-weight: 600; font-size: 0.9rem; }
+.doc-phone__rate { display: inline-flex; align-items: center; gap: 0.3rem; margin-top: 0.4rem; padding: 0.2rem 0.8rem; border-radius: var(--radius-pill); background: #fff; font-weight: 700; color: #b07c00; }
+.doc-phone__rate small { color: #5a6b83; font-weight: 600; }
+.doc-phone__card { padding: 0.8rem 0.9rem; background: #fff; border-radius: 16px; }
+.doc-phone__card h5 { display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.4rem; font-size: 1rem; font-weight: 800; color: var(--color-navy); }
+.doc-phone__card p { color: #33465f; font-size: 0.9rem; line-height: 1.5; }
+.doc-phone__row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.doc-phone__slots { display: flex; flex-direction: column; gap: 0.4rem; list-style: none; }
+.doc-phone__slots li { display: flex; flex-direction: column; padding: 0.35rem 0.5rem; background: #e8f1fb; border-radius: 10px; font-size: 0.82rem; }
+.doc-phone__slots span { color: #33465f; }
+
+@media (max-width: 720px) {
+  .doc__head p { border-left: 0; padding-left: 0; }
+  .doc-form { grid-template-columns: 1fr; }
+  .doc-phone__row { grid-template-columns: 1fr; }
+  .doc-bar__count { margin-left: 0; }
+}

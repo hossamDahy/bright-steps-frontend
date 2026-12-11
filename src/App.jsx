@@ -12,7 +12,10 @@ import InsightsPage from './pages/InsightsPage.jsx';
 import LogoutPage from './pages/LogoutPage.jsx';
 import AdminReportsPage from './pages/AdminReportsPage.jsx';
 import AdminSpecialNeedsPage from './pages/AdminSpecialNeedsPage.jsx';
+import AdminDoctorsPage from './pages/AdminDoctorsPage.jsx';
+import MaterialViewerPage from './pages/MaterialViewerPage.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
+import { authService } from './api/authService.js';
 
 // لو الـ API رجّع 401 (التوكن انتهى)، client.js بيطلق الحدث ده، وإحنا بنحوّل المستخدم لصفحة الدخول.
 function AuthWatcher() {
@@ -23,6 +26,12 @@ function AuthWatcher() {
     return () => window.removeEventListener('auth:unauthorized', onUnauthorized);
   }, [navigate]);
   return null;
+}
+
+// أي لينك مش موجود في الراوتر (زي /materials/:id قبل ما نضيفه) كان بيرمي المستخدم على "/" (صفحة الويب العامة)
+// وده كان بيبان كأنه خرج من الحساب. دلوقتي: المسجّل يروح لصفحته، والزائر يروح للصفحة العامة.
+function NotFoundRedirect() {
+  return <Navigate to={authService.isAuthenticated() ? '/home' : '/'} replace />;
 }
 
 export default function App() {
@@ -39,6 +48,9 @@ export default function App() {
 
         {/* للمستخدم المسجّل (ولي الأمر) */}
         <Route path="/home" element={<ProtectedRoute><UserHomePage /></ProtectedRoute>} />
+
+        {/* صفحة قراءة المادة (فيديو/PDF/نص) — بتفتح من كروت Teaching Materials ومن مكتبة الأدمن */}
+        <Route path="/materials/:id" element={<ProtectedRoute><MaterialViewerPage /></ProtectedRoute>} />
 
         {/* للأدمن فقط: role="Admin"، ولو مش مسجّل يروح لدخول الأدمن مش المستخدم */}
         <Route path="/dashboard" element={<ProtectedRoute role="Admin" loginPath="/admin/login"><InsightsPage /></ProtectedRoute>} />
@@ -62,7 +74,11 @@ export default function App() {
           path="/admin/special-needs"
           element={<ProtectedRoute role="Admin" loginPath="/admin/login"><AdminSpecialNeedsPage /></ProtectedRoute>}
         />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route
+          path="/admin/doctors"
+          element={<ProtectedRoute role="Admin" loginPath="/admin/login"><AdminDoctorsPage /></ProtectedRoute>}
+        />
+        <Route path="*" element={<NotFoundRedirect />} />
       </Routes>
     </BrowserRouter>
   );

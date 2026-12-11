@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { ChevronDown, FileBarChart, Heart, Layers, LayoutDashboard, LogOut, Settings, Upload } from 'lucide-react';
+import { ChevronDown, FileBarChart, Heart, Layers, LayoutDashboard, LogOut, Settings, Stethoscope, Upload } from 'lucide-react';
 import { AGE_GROUPS } from '../../data/dashboardContent.js';
 
 // أدوات الأدمن: اللي ليها "to" روابط فعلية، والباقي لسه أزرار شكلية (TODO لما نبني صفحاتها).
@@ -8,6 +8,7 @@ const TOOLS = [
   { label: 'Upload Teaching Materials', Icon: Upload, to: '/admin/materials' },
   { label: 'Special Needs Information', Icon: Heart, to: '/admin/special-needs' },
   { label: 'Reports & Follow-up', Icon: FileBarChart, to: '/admin/reports' },
+  { label: 'Doctors & Appointments', Icon: Stethoscope, to: '/admin/doctors' },
 ];
 
 export default function Sidebar({ open, onClose }) {

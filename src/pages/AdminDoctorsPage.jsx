@@ -14,7 +14,7 @@ import '../components/doctors/doctors.css';
 export default function AdminDoctorsPage() {
   const [state, setState] = useState({ loading: true, error: '', items: [] });
   const [lookups, setLookups] = useState({ governorates: [], specialties: [] });
-  const [filters, setFilters] = useState({ search: '', governorateId: '', specialtyId: '' });
+  const [filters, setFilters] = useState({ search: '', govId: '', specialtyId: '' });
   const [editing, setEditing] = useState(null); // { doctor } للتعديل، أو { doctor: null } للإضافة
   const [preview, setPreview] = useState(null);
   const [msg, setMsg] = useState('');
@@ -38,19 +38,19 @@ export default function AdminDoctorsPage() {
     return () => { alive = false; };
   }, []);
 
-  // بعض الـ API بيرجّع specialtyId/governorateId من غير الاسم، فبنكمّل الاسم من لستات الفلاتر
+  // الـ API بيرجّع specialtyId/govId بس (من غير اسم)، فبنكمّل الاسم من لستات الفلاتر
   const named = useMemo(() => state.items.map((d) => ({
     ...d,
-    specialty: d.specialty || lookups.specialties.find((s) => Number(s.id) === Number(d.specialtyId))?.name || '',
-    governorate: d.governorate || lookups.governorates.find((g) => Number(g.id) === Number(d.governorateId))?.name || '',
+    specialty: lookups.specialties.find((s) => Number(s.id) === Number(d.specialtyId))?.name || '',
+    governorate: lookups.governorates.find((g) => Number(g.id) === Number(d.govId))?.name || '',
   })), [state.items, lookups]);
 
   // الفلترة على العميل: عشان الإحصائيات فوق تفضل على كل الأطباء مش على نتيجة الفلتر بس
   const items = useMemo(() => {
     const q = filters.search.trim().toLowerCase();
     return named.filter((d) => {
-      const haystack = `${d.fullName ?? ''} ${d.clinicName ?? ''}`.toLowerCase();
-      const sameGov = !filters.governorateId || Number(d.governorateId) === Number(filters.governorateId);
+      const haystack = `${d.fullName ?? ''} ${d.clinicAddress ?? ''}`.toLowerCase();
+      const sameGov = !filters.govId || Number(d.govId) === Number(filters.govId);
       const sameSpec = !filters.specialtyId || Number(d.specialtyId) === Number(filters.specialtyId);
       return (!q || haystack.includes(q)) && sameGov && sameSpec;
     });
@@ -62,7 +62,7 @@ export default function AdminDoctorsPage() {
     return {
       total: all.length,
       active: all.filter((d) => d.isActive).length,
-      governorates: new Set(all.map((d) => d.governorateId).filter(Boolean)).size,
+      governorates: new Set(all.map((d) => d.govId).filter(Boolean)).size,
       avg: ratings.length ? (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1) : '0.0',
     };
   }, [named]);
@@ -70,9 +70,8 @@ export default function AdminDoctorsPage() {
   const save = async (payload) => {
     setMsg('');
     const isEdit = Boolean(editing?.doctor);
-    const { photoFile, ...data } = payload; // الملف بيمشي لوحده multipart، مش جوه الـ JSON
-    if (isEdit) await doctorsService.update(editing.doctor.id, data, photoFile);
-    else await doctorsService.create(data, photoFile);
+    if (isEdit) await doctorsService.update(editing.doctor.id, payload);
+    else await doctorsService.create(payload);
     setEditing(null);
     await load();
     setMsg(isEdit ? 'Doctor updated.' : 'Doctor added. It now shows in the app list and in both filters.');
@@ -95,7 +94,7 @@ export default function AdminDoctorsPage() {
       <div className="doc">
         <header className="doc__head">
           <h2>Manage Doctors</h2>
-          <p>Add doctors, their clinic, website link and available appointments. Everything here is what the app shows on the doctor page.</p>
+          <p>Add doctors with the fields the API actually stores: name, login email, specialty, governorate, phone, clinic address, website, photo link, bio, experience, fee and map pin.</p>
         </header>
 
         <div className="doc-stats">

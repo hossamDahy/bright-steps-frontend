@@ -143,3 +143,18 @@
   .doc-phone__row { grid-template-columns: 1fr; }
   .doc-bar__count { margin-left: 0; }
 }
+
+/* ملاحظة الحقول اللي الـ API مش بيخزّنها (تحت الفورم) */
+.doc-note {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin: 0;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  background: #f4f7fb;
+  color: #5a6b85;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.doc-note svg { flex: 0 0 auto; margin-top: 1px; color: #2b6cb0; }

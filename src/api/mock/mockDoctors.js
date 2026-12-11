@@ -1,124 +1,112 @@
 // باك اند وهمي للأطباء (للتطوير بدون .NET): الأطباء بيتحفظوا في localStorage.
-// المحافظات والتخصصات ثابتة هنا لأنها نفس اللستات اللي بتغذي فلاتر التطبيق (Doctor Type / Location).
+// الشكل هنا مطابق للـ API الحقيقي (DoctorResponseDto) علشان الشاشة تتمرن على نفس الحقول:
+// doctorId, govId, website, clinicAddress, yearsExperience, consultationFee, latitude, longitude.
 const KEY = 'bs_mock_doctors';
 const delay = (ms = 350) => new Promise((r) => setTimeout(r, ms));
 
-// نفس اللي ظاهر في تصميم الموبايل (شاشة Doctors)
+// نفس شكل /api/Governorates و /api/Specialties
 export const GOVERNORATES = [
-  { id: 1, name: 'Cairo' },
-  { id: 2, name: 'Giza' },
-  { id: 3, name: 'Alexandria' },
-  { id: 4, name: 'Ismailia' },
-  { id: 5, name: 'Port Said' },
-  { id: 6, name: 'Mansoura' },
+  { govId: 1, govName: 'Cairo' },
+  { govId: 2, govName: 'Giza' },
+  { govId: 3, govName: 'Alexandria' },
+  { govId: 4, govName: 'Ismailia' },
+  { govId: 5, govName: 'Port Said' },
+  { govId: 6, govName: 'Mansoura' },
 ];
 
 export const SPECIALTIES = [
-  { id: 1, name: 'Psychologist' },
-  { id: 2, name: 'Speech Therapist' },
-  { id: 3, name: 'Behavioral Specialist' },
-  { id: 4, name: 'Pediatrician' },
-  { id: 5, name: 'Behavior & Special Education Specialist' },
+  { specialtyId: 1, specialtyName: 'Psychologist' },
+  { specialtyId: 2, specialtyName: 'Speech Therapist' },
+  { specialtyId: 3, specialtyName: 'Behavioral Specialist' },
+  { specialtyId: 4, specialtyName: 'Pediatrician' },
+  { specialtyId: 5, specialtyName: 'Behavior & Special Education Specialist' },
 ];
 
-// الحقول دي بالظبط هي اللي صفحة الدكتور في التطبيق بتعرضها
 const SEED = [
   {
-    id: 1,
+    doctorId: 1,
     fullName: 'Dr. Maryam Ahmed',
-    photoUrl: '',
-    specialtyId: 1,
-    governorateId: 1,
-    clinicName: 'Dr. Maryam Ahmed Clinic',
-    clinicAddress: 'Nasr City, Cairo, Egypt',
-    mapUrl: 'https://maps.google.com/?q=Nasr+City+Cairo',
+    email: 'maryam@brightsteps.com',
     phone: '+20 100 000 0001',
-    websiteUrl: '',
+    licenseNumber: 'EG-PSY-1042',
+    clinicAddress: 'Nasr City, Cairo, Egypt',
+    govId: 1,
+    specialtyId: 1,
+    website: '',
+    photoUrl: '',
     bio: 'Dr. Maryam Ahmed is a child psychologist with over 5 years of experience in play therapy and in supporting children with learning difficulties.',
+    yearsExperience: 5,
+    consultationFee: 300,
+    latitude: 30.0511,
+    longitude: 31.3656,
+    isActive: true,
     rating: 4.8,
     reviewsCount: 96,
-    isActive: true,
-    slots: [
-      { date: '2026-10-26', times: ['9:00 AM', '10:30 AM'] },
-      { date: '2026-10-27', times: ['11:00 AM', '12:30 PM'] },
-    ],
   },
   {
-    id: 2,
+    doctorId: 2,
     fullName: 'Dr. Karim Abdullah',
-    photoUrl: '',
-    specialtyId: 2,
-    governorateId: 2,
-    clinicName: 'Dr. Karim Abdullah Clinic',
-    clinicAddress: 'Dokki, Giza, Egypt',
-    mapUrl: 'https://maps.google.com/?q=Dokki+Giza',
+    email: 'karim@brightsteps.com',
     phone: '+20 100 000 0002',
-    websiteUrl: 'https://karim-speech.example.com',
+    licenseNumber: 'EG-SLP-2210',
+    clinicAddress: 'Dokki, Giza, Egypt',
+    govId: 2,
+    specialtyId: 2,
+    website: 'https://karim-speech.example.com',
+    photoUrl: '',
     bio: 'Dr. Karim Abdullah is a qualified speech therapist with over 8 years of experience in helping children with speech and language delays, improving communication skills.',
+    yearsExperience: 8,
+    consultationFee: 250,
+    latitude: 30.0389,
+    longitude: 31.2123,
+    isActive: true,
     rating: 4.7,
     reviewsCount: 122,
-    isActive: true,
-    slots: [
-      { date: '2026-11-25', times: ['9:00 AM', '11:00 AM'] },
-      { date: '2026-11-27', times: ['10:00 AM', '1:00 PM'] },
-    ],
   },
   {
-    id: 3,
+    doctorId: 3,
     fullName: 'Dr. Sarah Nabil',
-    photoUrl: '',
-    specialtyId: 5,
-    governorateId: 3,
-    clinicName: 'Dr. Sarah Nabil Clinic',
-    clinicAddress: 'Smouha, Alexandria, Egypt',
-    mapUrl: 'https://maps.google.com/?q=Smouha+Alexandria',
+    email: 'sarah@brightsteps.com',
     phone: '+20 100 000 0003',
-    websiteUrl: '',
+    licenseNumber: 'EG-BEH-3388',
+    clinicAddress: 'Smouha, Alexandria, Egypt',
+    govId: 3,
+    specialtyId: 5,
+    website: '',
+    photoUrl: '',
     bio: 'Dr. Sarah Nabil is a behavioral specialist with over 6 years of experience in behavior modification, positive parenting, and special education for children with different needs.',
+    yearsExperience: 6,
+    consultationFee: 200,
+    latitude: 31.2156,
+    longitude: 29.9553,
+    isActive: true,
     rating: 4.9,
     reviewsCount: 120,
-    isActive: true,
-    slots: [
-      { date: '2026-10-26', times: ['9:00 AM', '10:30 AM', '12:00 PM'] },
-      { date: '2026-10-27', times: ['11:00 AM', '1:00 PM'] },
-      { date: '2026-10-28', times: ['10:00 AM', '12:00 PM', '3:00 PM'] },
-    ],
   },
 ];
 
 const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? SEED; } catch { return SEED; } };
 const write = (items) => localStorage.setItem(KEY, JSON.stringify(items));
 
-// بنضيف الاسم العربي/الإنجليزي للتخصص والمحافظة جوه العنصر،
-// لأن التطبيق بيعرض النص جاهز مش بيروح يعمل Join بنفسه.
-const withNames = (doctor, { governorates, specialties }) => ({
-  ...doctor,
-  specialty: specialties.find((s) => Number(s.id) === Number(doctor.specialtyId))?.name ?? '',
-  governorate: governorates.find((g) => Number(g.id) === Number(doctor.governorateId))?.name ?? '',
-});
-
-const decorate = (items) => items.map((d) => withNames(d, { governorates: GOVERNORATES, specialties: SPECIALTIES }));
-
 export const mockDoctors = {
-  async list() { await delay(); return decorate([...read()].sort((a, b) => a.fullName.localeCompare(b.fullName))); },
+  async list() { await delay(); return [...read()].sort((a, b) => String(a.fullName).localeCompare(String(b.fullName))); },
 
   async lookups() { await delay(120); return { governorates: GOVERNORATES, specialties: SPECIALTIES }; },
 
   async create(doctor) {
     await delay();
     const items = read();
-    const next = { ...doctor, id: Date.now(), rating: Number(doctor.rating) || 0, reviewsCount: Number(doctor.reviewsCount) || 0 };
+    const next = { ...doctor, doctorId: Date.now(), rating: 0, reviewsCount: 0 };
     write([...items, next]);
-    return withNames(next, { governorates: GOVERNORATES, specialties: SPECIALTIES });
+    return next;
   },
 
   async update(id, doctor) {
     await delay();
-    const items = read().map((d) => (Number(d.id) === Number(id) ? { ...d, ...doctor, id: d.id } : d));
+    const items = read().map((d) => (Number(d.doctorId) === Number(id) ? { ...d, ...doctor, doctorId: d.doctorId } : d));
     write(items);
-    const one = items.find((d) => Number(d.id) === Number(id));
-    return withNames(one, { governorates: GOVERNORATES, specialties: SPECIALTIES });
+    return items.find((d) => Number(d.doctorId) === Number(id));
   },
 
-  async remove(id) { await delay(); write(read().filter((d) => Number(d.id) !== Number(id))); },
+  async remove(id) { await delay(); write(read().filter((d) => Number(d.doctorId) !== Number(id))); },
 };

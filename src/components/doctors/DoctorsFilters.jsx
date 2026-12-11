@@ -1,11 +1,10 @@
 import { Plus, RotateCcw, Search } from 'lucide-react';
 
-// شريط الفلاتر: بحث بالاسم/العيادة + فلتر المحافظة + فلتر التخصص.
-// المحافظات والتخصصات بتيجي من نفس الجداول اللي فلاتر التطبيق بتقرا منها،
-// فأي دكتور نضيفه هنا بيظهر في الفلتر هناك على طول.
+// شريط الفلاتر: بحث بالاسم/العنوان + فلتر المحافظة (govId) + فلتر التخصص (specialtyId).
+// اللستتين بتيجي من /api/Governorates و /api/Specialties — نفس الجداول اللي فلاتر التطبيق بتقرا منها.
 export default function DoctorsFilters({ value, onChange, governorates, specialties, total, shown, onAdd }) {
   const set = (patch) => onChange({ ...value, ...patch });
-  const dirty = value.search || value.governorateId || value.specialtyId;
+  const dirty = value.search || value.govId || value.specialtyId;
 
   return (
     <div className="doc-bar">
@@ -15,15 +14,15 @@ export default function DoctorsFilters({ value, onChange, governorates, specialt
           type="search"
           value={value.search}
           onChange={(e) => set({ search: e.target.value })}
-          placeholder="Search by doctor name or clinic..."
+          placeholder="Search by doctor name or address..."
           aria-label="Search doctors"
         />
       </label>
 
       <select
         className="doc-bar__select"
-        value={value.governorateId}
-        onChange={(e) => set({ governorateId: e.target.value })}
+        value={value.govId}
+        onChange={(e) => set({ govId: e.target.value })}
         aria-label="Filter by governorate"
       >
         <option value="">All governorates</option>
@@ -41,7 +40,7 @@ export default function DoctorsFilters({ value, onChange, governorates, specialt
       </select>
 
       {dirty ? (
-        <button type="button" className="doc-bar__reset" onClick={() => onChange({ search: '', governorateId: '', specialtyId: '' })}>
+        <button type="button" className="doc-bar__reset" onClick={() => onChange({ search: '', govId: '', specialtyId: '' })}>
           <RotateCcw size={15} aria-hidden="true" /> Clear
         </button>
       ) : null}

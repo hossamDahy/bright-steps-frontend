@@ -1,6 +1,6 @@
 import { Eye, Globe, Pencil, Star, Trash2 } from 'lucide-react';
 
-// جدول الأطباء: كل صف = دكتور، والأعمدة هي نفس الحقول اللي صفحة الدكتور في التطبيق بتعرضها.
+// جدول الأطباء: الأعمدة من حقول DoctorResponseDto نفسها (مفيش clinicName ولا مواعيد في الـ API).
 const hostOf = (url) => {
   try { return new URL(url).host.replace(/^www\./, ''); } catch { return url; }
 };
@@ -19,8 +19,8 @@ export default function DoctorsTable({ items, loading, error, onPreview, onEdit,
               <th>Specialty</th>
               <th>Governorate</th>
               <th>Rating</th>
+              <th>Fee</th>
               <th>Website</th>
-              <th>Days</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -34,7 +34,7 @@ export default function DoctorsTable({ items, loading, error, onPreview, onEdit,
                     </span>
                     <span>
                       <strong>{d.fullName}</strong>
-                      {d.clinicName && <small className="doc-muted doc-muted--block">{d.clinicName}</small>}
+                      {d.clinicAddress && <small className="doc-muted doc-muted--block">{d.clinicAddress}</small>}
                       {!d.isActive && <small className="doc-off">Hidden from app</small>}
                     </span>
                   </div>
@@ -45,12 +45,12 @@ export default function DoctorsTable({ items, loading, error, onPreview, onEdit,
                   <span className="doc-rate"><Star size={14} aria-hidden="true" /> {Number(d.rating || 0).toFixed(1)}</span>
                   <small className="doc-muted">({d.reviewsCount || 0} reviews)</small>
                 </td>
+                <td>{d.consultationFee === '' || d.consultationFee === null ? '—' : d.consultationFee}</td>
                 <td>
-                  {d.websiteUrl
-                    ? <a className="doc-link" href={d.websiteUrl} target="_blank" rel="noreferrer"><Globe size={14} aria-hidden="true" /> {hostOf(d.websiteUrl)}</a>
+                  {d.website
+                    ? <a className="doc-link" href={d.website} target="_blank" rel="noreferrer"><Globe size={14} aria-hidden="true" /> {hostOf(d.website)}</a>
                     : <span className="doc-muted">Not set</span>}
                 </td>
-                <td>{(d.slots ?? []).length} days</td>
                 <td>
                   <div className="doc-actions">
                     <button type="button" className="doc-act doc-act--view" onClick={() => onPreview(d)}><Eye size={15} aria-hidden="true" /> View</button>

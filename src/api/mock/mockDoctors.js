@@ -1,6 +1,7 @@
 // باك اند وهمي للأطباء (للتطوير بدون .NET): الأطباء بيتحفظوا في localStorage.
 // الشكل هنا مطابق للـ API الحقيقي (DoctorResponseDto) علشان الشاشة تتمرن على نفس الحقول:
 // doctorId, govId, website, clinicAddress, yearsExperience, consultationFee, latitude, longitude.
+// locationLink هنا اسم الحقل في الموك؛ على السيرفر الحقيقي الاسم بيتقرا من رد الـ API.
 const KEY = 'bs_mock_doctors';
 const delay = (ms = 350) => new Promise((r) => setTimeout(r, ms));
 
@@ -39,6 +40,7 @@ const SEED = [
     consultationFee: 300,
     latitude: 30.0511,
     longitude: 31.3656,
+    locationLink: 'https://maps.google.com/?q=30.0511,31.3656',
     isActive: true,
     rating: 4.8,
     reviewsCount: 96,
@@ -59,6 +61,7 @@ const SEED = [
     consultationFee: 250,
     latitude: 30.0389,
     longitude: 31.2123,
+    locationLink: 'https://maps.google.com/?q=30.0389,31.2123',
     isActive: true,
     rating: 4.7,
     reviewsCount: 122,
@@ -79,6 +82,7 @@ const SEED = [
     consultationFee: 200,
     latitude: 31.2156,
     longitude: 29.9553,
+    locationLink: 'https://maps.google.com/?q=31.2156,29.9553',
     isActive: true,
     rating: 4.9,
     reviewsCount: 120,
@@ -96,10 +100,18 @@ export const mockDoctors = {
   async create(doctor) {
     await delay();
     const items = read();
-    const next = { ...doctor, doctorId: Date.now(), rating: 0, reviewsCount: 0 };
+    const next = {
+      ...doctor,
+      doctorId: Date.now(),
+      rating: doctor.rating ?? 0,
+      reviewsCount: doctor.reviewsCount ?? 0,
+    };
     write([...items, next]);
     return next;
   },
+
+  // قراءة خام (نفس شكل رد الـ API) — بتستخدمها خطوة التحقق بعد الحفظ
+  async get(id) { await delay(120); return read().find((d) => Number(d.doctorId) === Number(id)) ?? null; },
 
   async update(id, doctor) {
     await delay();
@@ -109,4 +121,17 @@ export const mockDoctors = {
   },
 
   async remove(id) { await delay(); write(read().filter((d) => Number(d.doctorId) !== Number(id))); },
+
+  // نفس عقد الـ endpoint الحقيقي: multipart بحقل file، بيرجّع photoUrl
+  async uploadPhoto(id, file) {
+    await delay(200);
+    const photoUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('read-failed'));
+      reader.onload = () => resolve(String(reader.result));
+      reader.readAsDataURL(file);
+    });
+    write(read().map((d) => (Number(d.doctorId) === Number(id) ? { ...d, photoUrl } : d)));
+    return photoUrl;
+  },
 };

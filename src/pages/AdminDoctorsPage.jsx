@@ -5,7 +5,9 @@ import DoctorsFilters from '../components/doctors/DoctorsFilters.jsx';
 import DoctorsTable from '../components/doctors/DoctorsTable.jsx';
 import DoctorForm from '../components/doctors/DoctorForm.jsx';
 import DoctorPreview from '../components/doctors/DoctorPreview.jsx';
-import { doctorsService } from '../api/doctorsService.js';
+import DoctorAppointments from '../components/doctors/DoctorAppointments.jsx';
+import DoctorSlots from '../components/doctors/DoctorSlots.jsx';
+import { doctorsService, getLocationField } from '../api/doctorsService.js';
 import '../components/doctors/doctors.css';
 
 // شاشة "Doctors & Appointments" (للأدمن فقط).
@@ -17,12 +19,16 @@ export default function AdminDoctorsPage() {
   const [filters, setFilters] = useState({ search: '', govId: '', specialtyId: '' });
   const [editing, setEditing] = useState(null); // { doctor } للتعديل، أو { doctor: null } للإضافة
   const [preview, setPreview] = useState(null);
-  const [msg, setMsg] = useState('');
+  const [appointments, setAppointments] = useState(null); // الدكتور اللي مواعيده مفتوحة
+  const [slotsFor, setSlotsFor] = useState(null); // الدكتور اللي مواعيده المتاحة مفتوحة
+  const [msg, setMsg] = useState({ text: '', kind: 'ok' });
+  const [locationField, setLocationField] = useState(getLocationField());
 
   const load = useCallback(async () => {
     try {
       const items = await doctorsService.list();
       setState({ loading: false, error: '', items });
+      setLocationField(getLocationField()); // الاسم بيظهر بعد أول رد من الـ API
     } catch (err) {
       setState({ loading: false, error: err.message, items: [] });
     }
@@ -67,25 +73,100 @@ export default function AdminDoctorsPage() {
     };
   }, [named]);
 
-  const save = async (payload) => {
-    setMsg('');
+  // الحفظ: البيانات الأول، وبعدها الصورة (لأنها محتاجة الـ id)، وبعدها نتأكد من اللي اتحفظ فعلاً.
+  const save = async (payload, { file } = {}) => {
+    setMsg({ text: '', kind: 'ok' });
     const isEdit = Boolean(editing?.doctor);
-    if (isEdit) await doctorsService.update(editing.doctor.id, payload);
-    else await doctorsService.create(payload);
+    const notes = [];
+    let photoFailed = '';
+
+    const saved = isEdit
+      ? await doctorsService.update(editing.doctor.id, payload)
+      : await doctorsService.create(payload);
+
+    let doctor = saved;
+    let finalPhotoUrl = payload.photoUrl;
+    if (file && saved?.id) {
+      try {
+        const photoUrl = await doctorsService.uploadPhoto(saved.id, file);
+        // نخزّن اللينك الراجع في صف الدكتور كمان، مش بس في ملف الصورة
+        finalPhotoUrl = photoUrl;
+        doctor = await doctorsService.update(saved.id, { ...payload, photoUrl });
+      } catch (err) {
+        photoFailed = err.message;
+      }
+    } else if (file && !saved?.id) {
+      photoFailed = 'The API did not return the new doctor id, so the photo could not be attached. Add the photo from Edit.';
+    }
+
     setEditing(null);
     await load();
-    setMsg(isEdit ? 'Doctor updated.' : 'Doctor added. It now shows in the app list and in both filters.');
+
+    // تحقق من اللي رجع من السيرفر: الحقل اللي اتبعت مايضيعش بالسكوت
+    let dropped = [];
+    let check = null;
+    if (doctor?.id) {
+      try {
+        check = await doctorsService.verify(doctor.id, {
+          locationLink: payload.locationLink,
+          photoUrl: finalPhotoUrl,
+          rating: payload.rating,
+          reviewsCount: payload.reviewsCount,
+        });
+        if (check.locationLink === 'saved') notes.push('location link saved');
+        if (check.locationLink === 'lost') notes.push('LOCATION LINK NOT SAVED (the API dropped it)');
+        if (check.locationLink === 'unsupported') notes.push('no location-link field in the API, so no link was sent');
+        if (check.photoUrl === 'saved') notes.push('photo saved');
+        if (check.photoUrl === 'lost') notes.push('PHOTO NOT SAVED (the API returned no photoUrl)');
+        if (check.rating === 'saved') notes.push('rating saved');
+        if (check.reviewsCount === 'saved') notes.push('reviews count saved');
+        // rating و reviewsCount: السيرفر رجّعهم بقيمة مختلفة عن اللي اتبعت، أو مش بيرجّعهم أصلاً
+        if (check.rating === 'lost' || check.rating === 'unsupported') dropped.push('rating');
+        if (check.reviewsCount === 'lost' || check.reviewsCount === 'unsupported') dropped.push('reviewsCount');
+      } catch {
+        notes.push('could not re-read the doctor to confirm (check the API connection)');
+      }
+    }
+    if (dropped.length) notes.push(`THE SERVER DID NOT ACCEPT ${dropped.join(' and ').toUpperCase()}`);
+
+    const head = isEdit ? 'Doctor updated.' : 'Doctor added. It now shows in the app list and in both filters.';
+    const tail = notes.length ? ` ${notes.join(' · ')}.` : '';
+    setMsg({
+      text: photoFailed ? `${head} Photo not uploaded: ${photoFailed}${tail}` : `${head}${tail}`,
+      kind: photoFailed || notes.some((n) => n.includes('NOT ')) || dropped.length ? 'warn' : 'ok',
+    });
+
+    // لو السيرفر رمى الحقلين: نفتح الفورم تاني ومعاه سطر واضح، بدل ما ندّعي إنهم اتحفظوا.
+    if (dropped.length && check?.saved) {
+      const list = dropped.join(' and ');
+      setEditing({
+        doctor: check.saved,
+        warning: `The server did not accept ${list}: it came back different from what was saved. ${list} exists in dbo.Doctors, but the doctor DTOs do not carry it yet, so add ${list} to CreateDoctorDto, UpdateDoctorDto and DoctorResponseDto and save again.`,
+      });
+    }
+  };
+
+  // التعديل بيقرا الدكتور من GET /api/Doctors/{id}: بيضمن إن الصورة الحالية واللينكات
+  // جاية من رد الـ API نفسه (واللي منه بنعرف اسم حقل اللوكيشن)، مش من صف اللستة.
+  const openEdit = async (doctor) => {
+    try {
+      const full = await doctorsService.get(doctor.id);
+      setLocationField(getLocationField());
+      setEditing({ doctor: { ...doctor, ...full } });
+    } catch {
+      setEditing({ doctor });
+    }
   };
 
   const remove = async (doctor) => {
     if (!window.confirm(`Delete "${doctor.fullName}"? The app will stop showing this doctor.`)) return;
-    setMsg('');
+    setMsg({ text: '', kind: 'ok' });
     try {
       await doctorsService.remove(doctor.id);
       await load();
-      setMsg('Doctor deleted.');
+      setMsg({ text: 'Doctor deleted.', kind: 'ok' });
     } catch (err) {
-      setMsg(err.message);
+      setMsg({ text: err.message, kind: 'err' });
     }
   };
 
@@ -94,7 +175,7 @@ export default function AdminDoctorsPage() {
       <div className="doc">
         <header className="doc__head">
           <h2>Manage Doctors</h2>
-          <p>Add doctors with the fields the API actually stores: name, login email, specialty, governorate, phone, clinic address, website, photo link, bio, experience, fee and map pin.</p>
+          <p>Add doctors with the fields the API stores: name, login email, photo, specialty, governorate, phone, clinic address, location link, website, bio, experience, fee and map pin.</p>
         </header>
 
         <div className="doc-stats">
@@ -126,15 +207,17 @@ export default function AdminDoctorsPage() {
           onAdd={() => setEditing({ doctor: null })}
         />
 
-        {msg && <p className="doc-msg doc-msg--ok">{msg}</p>}
+        {msg.text && <p className={`doc-msg doc-msg--${msg.kind}`}>{msg.text}</p>}
 
         <DoctorsTable
           items={items}
           loading={state.loading}
           error={state.error}
           onPreview={setPreview}
-          onEdit={(doctor) => setEditing({ doctor })}
+          onEdit={openEdit}
           onDelete={remove}
+          onAppointments={setAppointments}
+          onSlots={setSlotsFor}
         />
       </div>
 
@@ -143,8 +226,24 @@ export default function AdminDoctorsPage() {
           doctor={editing.doctor}
           governorates={lookups.governorates}
           specialties={lookups.specialties}
+          locationField={locationField}
+          warning={editing.warning}
           onClose={() => setEditing(null)}
           onSave={save}
+        />
+      )}
+
+      {slotsFor && (
+        <DoctorSlots
+          doctor={slotsFor}
+          onClose={() => setSlotsFor(null)}
+        />
+      )}
+
+      {appointments && (
+        <DoctorAppointments
+          doctor={appointments}
+          onClose={() => setAppointments(null)}
         />
       )}
 
@@ -152,7 +251,7 @@ export default function AdminDoctorsPage() {
         <DoctorPreview
           doctor={preview}
           onClose={() => setPreview(null)}
-          onEdit={(doctor) => { setPreview(null); setEditing({ doctor }); }}
+          onEdit={(doctor) => { setPreview(null); openEdit(doctor); }}
         />
       )}
     </AdminLayout>

@@ -52,7 +52,9 @@ export default function DoctorPreview({ doctor, onClose, onEdit }) {
           <section className="doc-phone__card">
             <h5><MapPin size={16} aria-hidden="true" /> Location &amp; Address</h5>
             <p>{doctor.clinicAddress || 'Address not set'}</p>
-            {map && <a className="doc-link" href={map} target="_blank" rel="noreferrer">View on Map</a>}
+            {doctor.locationLink
+              ? <a className="doc-link" href={doctor.locationLink} target="_blank" rel="noreferrer">Open location link</a>
+              : map && <a className="doc-link" href={map} target="_blank" rel="noreferrer">View on Map</a>}
           </section>
 
           <section className="doc-phone__row">

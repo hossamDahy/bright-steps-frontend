@@ -1,0 +1,34 @@
+/* ===== خريطة اختيار مكان العيادة (نافذة إضافة/تعديل الدكتور) ===== */
+
+.docmap { display: flex; flex-direction: column; gap: 0.4rem; }
+
+/* الإطار: زوايا دائرية + حدود زي باقي الحقول، والارتفاع ثابت علشان الـ modal ما يقفزش */
+.docmap__canvas {
+  position: relative;
+  z-index: 0;                 /* يحبس طبقات Leaflet جوه الصندوق بدل ما تطلع فوق الـ modal */
+  height: 280px;
+  border: 1px solid #b9c7d8;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #eef3f9;
+}
+@media (max-width: 640px) { .docmap__canvas { height: 220px; } }
+
+.docmap__help { margin: 0; font-size: 0.8rem; color: #5a6b83; line-height: 1.5; }
+
+/* الدبوس: دايرة كحلي بحلقة بيضاء وظل — بديل أيقونة Leaflet الافتراضية اللي بتتكسر مع Vite */
+.docmap__pinwrap { background: transparent; border: 0; }
+.docmap__pin {
+  display: block;
+  width: 18px;
+  height: 18px;
+  margin: 4px;
+  border-radius: 50%;
+  background: #304c82;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px rgba(48, 76, 130, 0.35), 0 2px 6px rgba(11, 26, 62, 0.4);
+}
+
+/* تفاصيل Leaflet جوه الفورم */
+.leaflet-container { font-family: var(--font-main); }
+.leaflet-control-attribution { font-size: 10px; }

@@ -29,10 +29,12 @@ function buildSession(data) {
 }
 
 async function loginWith(endpoint, credentials, mockFn) {
-    // auth: false لأن المستخدم لسه معندوش توكن وقت الدخول
     const data = USE_MOCK ? await mockFn(credentials) : await api.post(endpoint, credentials, { auth: false });
+    if (!USE_MOCK && !(data && typeof data === 'object' && (data.token || data.accessToken))) {
+        throw new ApiError('Cannot reach the server. Please make sure the backend is running.', 503);
+    }
     const { token, user } = buildSession(data);
-    tokenStorage.save(token, user); // نحفظ الجلسة بعد النجاح
+    tokenStorage.save(token, user);
     return user;
 }
 

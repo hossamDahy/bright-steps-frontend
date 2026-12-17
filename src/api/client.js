@@ -19,11 +19,16 @@ const firstValidationMessage = (errors) => {
 };
 
 // بنحدد رسالة مفهومة للمستخدم من أي شكل رد بيرجعه الـ .NET.
+const fallbackMessage = (status) =>
+  status === 401 ? 'Invalid email or password.' : `Request failed (${status})`;
+
+// بنحدد رسالة مفهومة للمستخدم من أي شكل رد بيرجعه الـ .NET.
 function extractMessage(data, status) {
   if (status >= 500) return 'Something went wrong on the server. Please try again later.'; // ما نعرضش تفاصيل Exception للمستخدم
   if (typeof data === 'string') return data.length < 200 && !data.trim().startsWith('<') ? data : `Request failed (${status})`;
   return data?.message || firstValidationMessage(data?.errors) || data?.detail || data?.title || `Request failed (${status})`;
 }
+
 
 // الدالة الأساسية: كل الطلبات بتعدّي من هنا (headers والتوكن والأخطاء والمهلة في مكان واحد).
 async function request(path, { method = 'GET', body, auth = true, signal, asBlob = false, timeoutMs = TIMEOUT_MS } = {}) {

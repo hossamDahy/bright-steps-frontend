@@ -158,3 +158,216 @@
   line-height: 1.45;
 }
 .doc-note svg { flex: 0 0 auto; margin-top: 1px; color: #2b6cb0; }
+
+/* زر ولوحة مواعيد الدكتور: لوحة جوه شاشة الأطباء، مفيش صفحة ولا route جديد */
+.doc-act--appt { background: #e6e2fb; }
+.doc-appt {
+  position: relative;
+  width: min(760px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 1.4rem;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 18px 40px rgba(11, 26, 62, 0.3);
+}
+.doc-appt__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.doc-appt__head h3 { display: flex; align-items: center; gap: 0.45rem; font-size: 1.3rem; font-weight: 800; color: #0b1a3e; }
+.doc-appt__head p { color: #5a6b83; font-size: 0.9rem; margin-top: 0.15rem; }
+.doc-appt__state { padding: 1.4rem 0.5rem; text-align: center; color: #5a6b83; }
+.doc-appt__state--err { color: #b02a2a; }
+.doc-appt__retry {
+  margin-top: 0.6rem; display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.45rem 0.8rem; border: 0; border-radius: 8px;
+  background: #dfe8f5; color: #0b1a3e; font: 600 0.9rem var(--font-main); cursor: pointer;
+}
+.doc-appt__table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.doc-appt__table th {
+  text-align: left; color: #5a6b83; font-size: 0.72rem; text-transform: uppercase;
+  letter-spacing: 0.03em; padding: 0.5rem 0.6rem; border-bottom: 1px solid #e3eaf3;
+}
+.doc-appt__table td { padding: 0.6rem; border-bottom: 1px solid #eef3f9; color: #0b1a3e; vertical-align: top; }
+.doc-appt__notes { color: #5a6b83; max-width: 240px; }
+.doc-appt__pill { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+.doc-appt__pill--ok { background: #d6f5e6; color: #0f6b45; }
+.doc-appt__pill--wait { background: #fdf0c9; color: #8a6300; }
+.doc-appt__pill--cancel { background: #f8d4d4; color: #a02020; }
+.doc-appt__pill--done { background: #dfe8f5; color: #1b3f74; }
+.doc-appt__pill--plain { background: #eef3f9; color: #41546f; }
+.doc-appt__foot { margin-top: 0.9rem; color: #5a6b83; font-size: 0.78rem; line-height: 1.45; }
+
+@media (max-width: 720px) {
+  .doc-appt__table { font-size: 0.82rem; }
+  .doc-appt__notes { max-width: none; }
+}
+
+/* زر ولوحة مواعيد الدكتور: لوحة جوه شاشة الأطباء، مفيش صفحة ولا route جديد */
+.doc-act--appt { background: #e6e2fb; }
+.doc-appt {
+  position: relative;
+  width: min(760px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 1.4rem;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 18px 40px rgba(11, 26, 62, 0.3);
+}
+.doc-appt__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.doc-appt__head h3 { display: flex; align-items: center; gap: 0.45rem; font-size: 1.3rem; font-weight: 800; color: #0b1a3e; }
+.doc-appt__head p { color: #5a6b83; font-size: 0.9rem; margin-top: 0.15rem; }
+.doc-appt__state { padding: 1.4rem 0.5rem; text-align: center; color: #5a6b83; }
+.doc-appt__state--err { color: #b02a2a; }
+.doc-appt__retry {
+  margin-top: 0.6rem; display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.45rem 0.8rem; border: 0; border-radius: 8px;
+  background: #dfe8f5; color: #0b1a3e; font: 600 0.9rem var(--font-main); cursor: pointer;
+}
+.doc-appt__table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.doc-appt__table th {
+  text-align: left; color: #5a6b83; font-size: 0.72rem; text-transform: uppercase;
+  letter-spacing: 0.03em; padding: 0.5rem 0.6rem; border-bottom: 1px solid #e3eaf3;
+}
+.doc-appt__table td { padding: 0.6rem; border-bottom: 1px solid #eef3f9; color: #0b1a3e; vertical-align: top; }
+.doc-appt__notes { color: #5a6b83; max-width: 240px; }
+.doc-appt__pill { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+.doc-appt__pill--ok { background: #d6f5e6; color: #0f6b45; }
+.doc-appt__pill--wait { background: #fdf0c9; color: #8a6300; }
+.doc-appt__pill--cancel { background: #f8d4d4; color: #a02020; }
+.doc-appt__pill--done { background: #dfe8f5; color: #1b3f74; }
+.doc-appt__pill--plain { background: #eef3f9; color: #41546f; }
+.doc-appt__foot { margin-top: 0.9rem; color: #5a6b83; font-size: 0.78rem; line-height: 1.45; }
+
+@media (max-width: 720px) {
+  .doc-appt__table { font-size: 0.82rem; }
+  .doc-appt__notes { max-width: none; }
+}
+
+/* لوحة مواعيد الدكتور المتاحة (DoctorSlots) — جوه شاشة الأطباء، مفيش route جديد */
+.doc-act--slots { background: #d9e7fb; }
+.doc-slots {
+  position: relative;
+  width: min(760px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 1.4rem;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 18px 40px rgba(11, 26, 62, 0.3);
+}
+.doc-slots__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.doc-slots__head h3 { display: flex; align-items: center; gap: 0.45rem; font-size: 1.3rem; font-weight: 800; color: #0b1a3e; }
+.doc-slots__head p { color: #5a6b83; font-size: 0.9rem; margin-top: 0.15rem; }
+
+.doc-slots__missing {
+  margin-bottom: 1rem; padding: 0.75rem 0.9rem; border-radius: 12px;
+  background: #fff6e0; border: 1px solid #f2d68a; color: #7a5a00; font-size: 0.85rem; line-height: 1.5;
+}
+.doc-slots__missing strong { display: block; margin-bottom: 0.25rem; color: #6b4d00; }
+.doc-slots__missing ul { margin: 0.4rem 0; padding-left: 1.1rem; }
+.doc-slots__missing code { background: #fff; padding: 0.05rem 0.3rem; border-radius: 5px; font-size: 0.82rem; color: #0b1a3e; }
+
+.doc-slots__form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.7rem; margin-bottom: 0.6rem; }
+.doc-slots__form .doc-field { flex: 0 0 auto; }
+.doc-slots__times { flex: 1 1 220px; min-width: 180px; }
+.doc-slots__dur { width: 96px; }
+.doc-slots__add { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.62rem 0.9rem; }
+
+.doc-slots__state { padding: 1.2rem 0.5rem; text-align: center; color: #5a6b83; }
+.doc-slots__state--err { color: #b02a2a; }
+
+.doc-slots__day { margin-top: 1rem; }
+.doc-slots__day h4 {
+  font-size: 0.95rem; font-weight: 800; color: #0b1a3e; margin-bottom: 0.5rem;
+  padding-bottom: 0.3rem; border-bottom: 1px solid #e3eaf3;
+}
+.doc-slots__day ul { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
+.doc-slots__chip {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.35rem 0.45rem 0.35rem 0.6rem; border-radius: 999px;
+  background: #eef3f9; color: #0b1a3e; font-size: 0.86rem; font-weight: 600;
+}
+.doc-slots__chip svg { color: #2b6cb0; }
+.doc-slots__chip small { color: #5a6b83; font-weight: 500; }
+.doc-slots__chip.is-booked { background: #f2f5f9; color: #6b7c94; }
+.doc-slots__chip-booked { background: #dfe8f5; color: #1b3f74; border-radius: 999px; padding: 0.05rem 0.45rem; font-size: 0.72rem; font-weight: 700; }
+.doc-slots__chip-x {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border: 0; border-radius: 50%;
+  background: #f8d4d4; color: #a02020; cursor: pointer;
+}
+.doc-slots__chip-x:hover { background: #f3bcbc; }
+.doc-slots__foot { margin-top: 1rem; color: #5a6b83; font-size: 0.78rem; line-height: 1.45; }
+
+@media (max-width: 720px) {
+  .doc-slots__form .doc-field, .doc-slots__times { flex: 1 1 100%; }
+  .doc-slots__dur { width: 100%; }
+}
+
+/* لوحة مواعيد الدكتور المتاحة (DoctorSlots) — جوه شاشة الأطباء، مفيش route جديد */
+.doc-act--slots { background: #d9e7fb; }
+.doc-slots {
+  position: relative;
+  width: min(760px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 1.4rem;
+  background: #fff;
+  border-radius: 22px;
+  box-shadow: 0 18px 40px rgba(11, 26, 62, 0.3);
+}
+.doc-slots__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.doc-slots__head h3 { display: flex; align-items: center; gap: 0.45rem; font-size: 1.3rem; font-weight: 800; color: #0b1a3e; }
+.doc-slots__head p { color: #5a6b83; font-size: 0.9rem; margin-top: 0.15rem; }
+
+.doc-slots__missing {
+  margin-bottom: 1rem; padding: 0.75rem 0.9rem; border-radius: 12px;
+  background: #fff6e0; border: 1px solid #f2d68a; color: #7a5a00; font-size: 0.85rem; line-height: 1.5;
+}
+.doc-slots__missing strong { display: block; margin-bottom: 0.25rem; color: #6b4d00; }
+.doc-slots__missing ul { margin: 0.4rem 0; padding-left: 1.1rem; }
+.doc-slots__missing code { background: #fff; padding: 0.05rem 0.3rem; border-radius: 5px; font-size: 0.82rem; color: #0b1a3e; }
+
+.doc-slots__form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.7rem; margin-bottom: 0.6rem; }
+.doc-slots__form .doc-field { flex: 0 0 auto; }
+.doc-slots__times { flex: 1 1 220px; min-width: 180px; }
+.doc-slots__dur { width: 96px; }
+.doc-slots__add { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.62rem 0.9rem; }
+
+.doc-slots__state { padding: 1.2rem 0.5rem; text-align: center; color: #5a6b83; }
+.doc-slots__state--err { color: #b02a2a; }
+
+.doc-slots__day { margin-top: 1rem; }
+.doc-slots__day h4 {
+  font-size: 0.95rem; font-weight: 800; color: #0b1a3e; margin-bottom: 0.5rem;
+  padding-bottom: 0.3rem; border-bottom: 1px solid #e3eaf3;
+}
+.doc-slots__day ul { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
+.doc-slots__chip {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0.35rem 0.45rem 0.35rem 0.6rem; border-radius: 999px;
+  background: #eef3f9; color: #0b1a3e; font-size: 0.86rem; font-weight: 600;
+}
+.doc-slots__chip svg { color: #2b6cb0; }
+.doc-slots__chip small { color: #5a6b83; font-weight: 500; }
+.doc-slots__chip.is-booked { background: #f2f5f9; color: #6b7c94; }
+.doc-slots__chip-booked { background: #dfe8f5; color: #1b3f74; border-radius: 999px; padding: 0.05rem 0.45rem; font-size: 0.72rem; font-weight: 700; }
+.doc-slots__chip-x {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border: 0; border-radius: 50%;
+  background: #f8d4d4; color: #a02020; cursor: pointer;
+}
+.doc-slots__chip-x:hover { background: #f3bcbc; }
+.doc-slots__foot { margin-top: 1rem; color: #5a6b83; font-size: 0.78rem; line-height: 1.45; }
+
+@media (max-width: 720px) {
+  .doc-slots__form .doc-field, .doc-slots__times { flex: 1 1 100%; }
+  .doc-slots__dur { width: 100%; }
+}
+
+/* ===== معاينة صفحة الدكتور: النص واللينك =====
+   .doc-muted معمولة للجدول (white-space: nowrap) و.doc-link محدودة بـ 116px
+   علشان عمود الموقع، والاتنين كانوا بيقصّوا الفقرة واللينك جوه المعاينة.
+   التصحيح هنا محصور في المعاينة بس، فالجدول زي ما هو. */
+.doc-phone__card p.doc-muted { margin-left: 0; white-space: normal; }
+.doc-phone__card .doc-link { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }

@@ -3,10 +3,13 @@ import { ImagePlus, Link2, Trash2, Upload } from 'lucide-react';
 import { fileToDataUrl } from '../../utils/imageFile.js';
 
 // صورة الدكتور: اختيار ملف من الجهاز (الأساسي) + معاينة + استبدال/مسح،
-// ولينك صورة كخيار ثانوي. onChange(photoUrl) بيحدّث القيمة،
-// وonFileChange(file) بيمرّر الملف الأصلي علشان يترفع multipart للباك اند الحقيقي.
+// ولينك صورة كخيار ثانوي.
+// مهم: المعاينة المحلية بتفضل هنا في المكوّن، مش في photoUrl — لأن photoUrl بيتبعت
+// للـ API كـ NVARCHAR(500) ولازم يبقى لينك حقيقي. الملف الأصلي بيطلع لبره بـ onFileChange
+// علشان يترفع multipart على POST /api/Doctors/{id}/photo (حقل file) اللي بيرجّع photoUrl.
 export default function PhotoPicker({ value, onChange, onFileChange }) {
   const inputRef = useRef(null);
+  const [preview, setPreview] = useState('');
   const [showLink, setShowLink] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -20,9 +23,9 @@ export default function PhotoPicker({ value, onChange, onFileChange }) {
     if (file.size > 5 * 1024 * 1024) { setError('Image is bigger than 5 MB. Pick a smaller one.'); return; }
     setBusy(true);
     try {
-      const preview = await fileToDataUrl(file);
-      onChange(preview);   // المعاينة، وهي نفس القيمة اللي الموك بيحفظها
-      onFileChange(file);  // الملف الأصلي للرفع الحقيقي
+      setPreview(await fileToDataUrl(file)); // معاينة بس، مش القيمة اللي بتتحفظ
+      onFileChange(file);                    // الملف الأصلي للرفع الحقيقي
+      onChange('');                          // الصورة القديمة (لينك) بتتشال لأن الملف بدلها
     } catch {
       setError("Couldn't read that image. Try another file.");
     } finally {
@@ -30,22 +33,23 @@ export default function PhotoPicker({ value, onChange, onFileChange }) {
     }
   };
 
-  const clear = () => { onChange(''); onFileChange(null); setError(''); };
+  const clear = () => { setPreview(''); onChange(''); onFileChange(null); setError(''); };
+  const shown = preview || value;
   const isLink = Boolean(value) && !String(value).startsWith('data:');
 
   return (
     <div className="doc-photo">
-      <div className={`doc-photo__box${value ? ' is-filled' : ''}`}>
-        {value ? <img src={value} alt="Doctor photo preview" /> : <ImagePlus size={26} aria-hidden="true" />}
+      <div className={`doc-photo__box${shown ? ' is-filled' : ''}`}>
+        {shown ? <img src={shown} alt="Doctor photo preview" /> : <ImagePlus size={26} aria-hidden="true" />}
       </div>
 
       <div className="doc-photo__side">
         <div className="doc-photo__actions">
           <input ref={inputRef} type="file" accept="image/*" className="doc-photo__file" onChange={pick} />
           <button type="button" className="doc-photo__btn" onClick={() => inputRef.current?.click()} disabled={busy}>
-            <Upload size={15} aria-hidden="true" /> {busy ? 'Reading...' : value ? 'Replace photo' : 'Upload photo'}
+            <Upload size={15} aria-hidden="true" /> {busy ? 'Reading...' : shown ? 'Replace photo' : 'Upload photo'}
           </button>
-          {value && (
+          {shown && (
             <button type="button" className="doc-photo__btn doc-photo__btn--ghost" onClick={clear}>
               <Trash2 size={15} aria-hidden="true" /> Remove
             </button>
@@ -60,7 +64,7 @@ export default function PhotoPicker({ value, onChange, onFileChange }) {
             type="url"
             className="doc-photo__url"
             value={isLink ? value : ''}
-            onChange={(e) => { onChange(e.target.value); onFileChange(null); }}
+            onChange={(e) => { setPreview(''); onFileChange(null); onChange(e.target.value); }}
             placeholder="https://.../doctor.png"
             aria-label="Doctor photo link"
           />

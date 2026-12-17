@@ -13,6 +13,7 @@ import LogoutPage from './pages/LogoutPage.jsx';
 import AdminReportsPage from './pages/AdminReportsPage.jsx';
 import AdminSpecialNeedsPage from './pages/AdminSpecialNeedsPage.jsx';
 import AdminDoctorsPage from './pages/AdminDoctorsPage.jsx';
+import AdminMessagesPage from './pages/AdminMessagesPage.jsx';
 import MaterialViewerPage from './pages/MaterialViewerPage.jsx';
 import ChildProfilePage from './pages/ChildProfilePage.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
@@ -82,6 +83,10 @@ export default function App() {
         <Route
           path="/admin/doctors"
           element={<ProtectedRoute role="Admin" loginPath="/admin/login"><AdminDoctorsPage /></ProtectedRoute>}
+        />
+        <Route
+          path="/admin/messages"
+          element={<ProtectedRoute role="Admin" loginPath="/admin/login"><AdminMessagesPage /></ProtectedRoute>}
         />
         <Route path="*" element={<NotFoundRedirect />} />
       </Routes>

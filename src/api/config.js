@@ -10,7 +10,8 @@ export const ENDPOINTS = {
     verifyCode: '/Auth/verify-code',
     resetPassword: '/Auth/reset-password',
   },
-  contact: '/Contact',                                // POST  رسالة "تواصل معنا"
+  contact: '/Contact',                                // POST  رسالة "تواصل معنا" (عام)
+  contactMessages: '/Contact',                        // GET   (أدمن فقط): آخر 100 رسالة من فورم التواصل
   dashboard: (ageGroup) => `/Dashboard/${ageGroup}`,  // GET (أدمن فقط): 3-5 / 5-8 / 8-12 / special-needs
   insights: '/Insights',                              // GET (أدمن): Today's Insights
   reports: { list: '/Reports', nextAppointment: '/Appointments/next' },   // GET (أدمن)
@@ -25,6 +26,16 @@ export const ENDPOINTS = {
     photo: (id) => `/Doctors/${id}/photo`,            // POST multipart: file  (أدمن) — بيرجّع photoUrl
     governorates: '/Governorates',                    // GET   لستة فلاتر Location
     specialties: '/Specialties',                      // GET   لستة فلاتر Doctor Type
+  },
+  doctorSlots: {
+    list: '/DoctorSlots',                             // GET   ?doctorId=&from=&to=
+    create: '/DoctorSlots',                           // POST  { doctorId, date, startTime, durationMinutes }
+    bulk: '/DoctorSlots/bulk',                        // POST  { doctorId, date, startTimes: [] }
+    byId: (id) => `/DoctorSlots/${id}`,               // DELETE
+  },
+  consultations: {
+    list: '/Consultations',                           // GET   (أدمن/دكتور): كل الاستشارات — مفيش فلتر doctorId
+    byId: (id) => `/Consultations/${id}`,             // GET / PUT / DELETE
   },
   children: {
     list: '/Children',                                // GET   (أدمن/ولي أمر): كل الأطفال

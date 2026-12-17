@@ -22,8 +22,8 @@ If any path or field differs from your API, tell us or edit **one file**: `src/a
 | POST | `/api/contact` | public | `{ name, subject, email, message }` | `200/201/204` |
 | GET | `/api/dashboard/{ageGroup}` | `Admin` | – | `200 { totalLearners, newUsers, completedTracks }` (numbers) |
 
-`ageGroup` is one of: `3-5`, `5-8`, `8-12`, `special-needs`.
-
+`ageGroup` is one of: `3-5`, `6-8`, `9-12`, `special-needs`.
+S
 ### Login response
 ```json
 { "token": "<jwt>", "user": { "id": 1, "fullName": "Sara Ali", "email": "sara@mail.com", "role": "User" } }

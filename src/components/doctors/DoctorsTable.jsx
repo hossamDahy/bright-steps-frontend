@@ -1,4 +1,4 @@
-import { Eye, Globe, Pencil, Star, Trash2 } from 'lucide-react';
+import { CalendarClock, CalendarDays, Eye, Globe, Pencil, Star, Trash2 } from 'lucide-react';
 
 // جدول الأطباء: الأعمدة من حقول DoctorResponseDto نفسها (مفيش clinicName ولا مواعيد في الـ API).
 const hostOf = (url) => {
@@ -6,7 +6,7 @@ const hostOf = (url) => {
 };
 const initials = (name) => name.replace(/^dr\.?\s+/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
-export default function DoctorsTable({ items, loading, error, onPreview, onEdit, onDelete }) {
+export default function DoctorsTable({ items, loading, error, onPreview, onEdit, onDelete, onAppointments, onSlots }) {
   return (
     <section className="doc-lib">
       <h3>Doctors &amp; Their App Pages</h3>
@@ -53,6 +53,8 @@ export default function DoctorsTable({ items, loading, error, onPreview, onEdit,
                 </td>
                 <td>
                   <div className="doc-actions">
+                    <button type="button" className="doc-act doc-act--slots" onClick={() => onSlots(d)}><CalendarClock size={15} aria-hidden="true" /> Slots</button>
+                    <button type="button" className="doc-act doc-act--appt" onClick={() => onAppointments(d)}><CalendarDays size={15} aria-hidden="true" /> Appointments</button>
                     <button type="button" className="doc-act doc-act--view" onClick={() => onPreview(d)}><Eye size={15} aria-hidden="true" /> View</button>
                     <button type="button" className="doc-act doc-act--edit" onClick={() => onEdit(d)}><Pencil size={15} aria-hidden="true" /> Edit</button>
                     <button type="button" className="doc-act doc-act--del" onClick={() => onDelete(d)}><Trash2 size={15} aria-hidden="true" /> Delete</button>

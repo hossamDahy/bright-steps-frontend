@@ -1,0 +1,68 @@
+/* ===== Messages & Complaints (لوحة الأدمن) =====
+   نفس لغة تصميم باقي الصفحات: كروت بيضاء، ظل خفيف، هيدر جدول أزرق فاتح، أزرار كحلي. */
+
+.msg { display: flex; flex-direction: column; gap: 1.2rem; }
+
+.msg__head { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem; }
+.msg__head h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); font-weight: 800; }
+.msg__head p { max-width: 460px; padding-left: 1.2rem; border-left: 2px solid #c9d6e6; color: #4a5a72; }
+
+/* شريط البحث + العدّاد */
+.msg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem; padding: 0.9rem 1rem; background: #fff; border-radius: 18px; box-shadow: var(--shadow-soft); }
+.msg-bar__search { display: flex; align-items: center; gap: 0.5rem; flex: 1 1 280px; min-width: 220px; padding: 0.55rem 0.9rem; border: 1px solid #c9d6e6; border-radius: 10px; color: #7a8aa1; }
+.msg-bar__search input { width: 100%; border: 0; outline: 0; font: 500 1rem var(--font-main); background: transparent; }
+.msg-bar__count { margin-left: auto; color: #5a6b83; font-weight: 600; font-size: 0.9rem; }
+
+/* الحالات: تحميل / خطأ / محتاج جلسة أدمن */
+.msg-state { padding: 1.4rem 1rem; text-align: center; color: #5a6b83; background: #fff; border-radius: 18px; box-shadow: var(--shadow-soft); }
+.msg-state--err { color: #b02a2a; }
+.msg-state--admin { color: #8a6300; background: #fff8e6; }
+.msg-btn { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.7rem; padding: 0.5rem 0.9rem; border: 0; border-radius: 9px; background: #0d2a63; color: #fff; font: 700 0.9rem var(--font-main); cursor: pointer; text-decoration: none; }
+
+/* الجدول */
+.msg-lib { background: #fff; border-radius: 22px; box-shadow: var(--shadow-soft); overflow: hidden; }
+.msg-lib h3 { display: flex; align-items: center; gap: 0.45rem; padding: 1rem 1.4rem; font-size: 1.4rem; font-weight: 800; }
+.msg-lib__scroll { overflow-x: auto; }
+.msg-table { width: 100%; min-width: 820px; border-collapse: collapse; }
+.msg-table th { padding: 0.8rem 0.9rem; background: #dce8f5; text-align: left; font-size: 0.88rem; white-space: nowrap; }
+.msg-table td { padding: 0.8rem 0.9rem; border-top: 1px solid #e3ebf4; vertical-align: middle; font-size: 0.92rem; }
+.msg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.msg-row.is-unread { background: #fbfdff; }
+.msg-row.is-unread .msg-subject { font-weight: 800; color: #0b1a3e; }
+.msg-row.is-open { background: #f4f8fd; }
+
+.msg-who { display: flex; align-items: center; gap: 0.7rem; }
+.msg-who strong { display: block; white-space: nowrap; }
+.msg-mail { display: block; font-size: 0.78rem; color: #7a8aa1; }
+.msg-avatar { display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px; border-radius: 50%; background: #e8f1fb; color: var(--color-navy); font-weight: 800; font-size: 0.85rem; }
+
+.msg-subject { max-width: 320px; }
+.msg-date { white-space: nowrap; color: #4a5a72; }
+
+.msg-pill { display: inline-block; padding: 0.22rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+.msg-pill--unread { background: #fdf0c9; color: #8a6300; }
+.msg-pill--read { background: #eef3f9; color: #5a6b83; }
+
+.msg-act { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.4rem 0.65rem; border: 0; border-radius: 8px; background: #dfe8f5; color: #0b1a3e; font: 600 0.88rem var(--font-main); cursor: pointer; white-space: nowrap; }
+
+.msg-body td { background: #f7fafd; padding: 1rem 1.4rem 1.2rem; }
+.msg-body__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem; margin-bottom: 0.5rem; }
+.msg-body__head strong { font-size: 1rem; color: #0b1a3e; }
+.msg-body__head small { color: #7a8aa1; }
+.msg-body p { color: #33475f; line-height: 1.6; white-space: pre-wrap; }
+
+.msg-empty { padding: 1.8rem; text-align: center; color: #5a6b83; }
+
+.msg__foot { color: #5a6b83; font-size: 0.82rem; line-height: 1.5; }
+
+@media (max-width: 720px) {
+  .msg__head p { border-left: 0; padding-left: 0; }
+  .msg-bar__count { margin-left: 0; }
+}
+
+/* أزرار الصف: Reply + Open */
+.msg-actions { display: flex; flex-wrap: nowrap; gap: 0.35rem; }
+.msg-act--reply { background: #c8ecec; text-decoration: none; }
+.msg-act--reply:hover { background: #b3e4e4; }
+.msg-body__reply { margin-top: 0.75rem; }

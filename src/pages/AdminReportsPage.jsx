@@ -59,7 +59,7 @@ export default function AdminReportsPage() {
       <div className="rep">
         <header className="rep__head">
           <h2>Reports &amp; Follow-up</h2>
-          <p>Track your reports and stay updated with your child&apos;s progress.</p>
+          <p>Follow the doctors' reports regarding the children&apos;s progress.</p>
         </header>
         {state.error && <p role="alert" className="adm-error">{state.error}</p>}
 

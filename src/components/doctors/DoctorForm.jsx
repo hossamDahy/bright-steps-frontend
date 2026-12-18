@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Info, MapPin, X } from 'lucide-react';
 import PhotoPicker from './PhotoPicker.jsx';
 import DoctorLocationMap from './DoctorLocationMap.jsx';
@@ -15,7 +15,6 @@ const EMPTY = {
   fullName: '', email: '', password: '', specialtyId: '', govId: '',
   phone: '', licenseNumber: '', clinicAddress: '', website: '', photoUrl: '', locationLink: '',
   bio: '', yearsExperience: '', consultationFee: '', latitude: '', longitude: '',
-  rating: '', reviewsCount: '',
   isActive: true,
 };
 
@@ -24,11 +23,27 @@ const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
 export default function DoctorForm({ doctor, governorates, specialties, locationField, warning, onClose, onSave }) {
   const [form, setForm] = useState(() => ({ ...EMPTY, ...(doctor ?? {}) }));
+  // بيانات الصف بتوصل أول والنافذة بتفتح بيها، والقراءة الكاملة بتيجي بعدها؛ بنحدّث الحقول
+  // اللي المستخدم ما لمسهاش بس، عشان ما نضيعش أي كتابة حصلت والنافذة مفتوحة.
+  const [loaded, setLoaded] = useState(doctor);
   const [photoFile, setPhotoFile] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
   const isEdit = Boolean(doctor);
+
+  useEffect(() => {
+    if (doctor === loaded) return;
+    setForm((f) => {
+      const next = { ...f };
+      Object.keys(EMPTY).forEach((k) => {
+        const before = loaded?.[k] ?? EMPTY[k];
+        if (String(f[k] ?? '') === String(before ?? '')) next[k] = doctor?.[k] ?? EMPTY[k];
+      });
+      return next;
+    });
+    setLoaded(doctor);
+  }, [doctor]);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -42,12 +57,6 @@ export default function DoctorForm({ doctor, governorates, specialties, location
     if (form.photoUrl.trim() && !isUrl(form.photoUrl.trim())) return setError('Photo link must be a full URL (http://...).');
     if (form.locationLink.trim() && !isUrl(form.locationLink.trim())) {
       return setError('Location link must be a full URL, like https://maps.google.com/?q=30.05,31.36');
-    }
-    if (form.rating !== '' && (Number.isNaN(Number(form.rating)) || Number(form.rating) < 0 || Number(form.rating) > 5)) {
-      return setError('Rating must be a number from 0 to 5.');
-    }
-    if (form.reviewsCount !== '' && (Number.isNaN(Number(form.reviewsCount)) || Number(form.reviewsCount) < 0)) {
-      return setError('Reviews count must be 0 or more.');
     }
     if (form.locationLink.trim() && !locationField) {
       return setError('The API does not return a location-link field yet, so this link cannot be saved. Clear it to save the rest, or add the column first (the map pin below still works).');
@@ -177,18 +186,6 @@ export default function DoctorForm({ doctor, governorates, specialties, location
           </label>
 
           <label className="doc-field">
-            <span>Rating (0 to 5)</span>
-            <input type="number" min="0" max="5" step="0.1" value={form.rating} onChange={(e) => set({ rating: e.target.value })} placeholder="4.8" />
-            <small className="doc-field__hint">dbo.Doctors.Rating. Sent as rating on create and update.</small>
-          </label>
-
-          <label className="doc-field">
-            <span>Reviews count</span>
-            <input type="number" min="0" step="1" value={form.reviewsCount} onChange={(e) => set({ reviewsCount: e.target.value })} placeholder="96" />
-            <small className="doc-field__hint">dbo.Doctors.ReviewsCount. Sent as reviewsCount on create and update.</small>
-          </label>
-
-          <label className="doc-field">
             <span>Latitude (map pin)</span>
             <input type="number" step="any" value={form.latitude} onChange={(e) => set({ latitude: e.target.value })} placeholder="31.2156" />
           </label>
@@ -222,8 +219,8 @@ export default function DoctorForm({ doctor, governorates, specialties, location
             <Info size={16} aria-hidden="true" />
             <span>
               Still not stored by the API, so they are not in this form: clinic name and available appointment days.
-              Rating and Reviews count are editable above; if the server drops them on save, the form says so and
-              they need adding to the doctor DTOs.
+              Rating and reviews count are read-only here: the rating is the average of the reviews parents write, so
+              it is not typed in by hand.
               The photo file is uploaded to POST /api/Doctors/{'{id}'}/photo (field "file", returns photoUrl); if that
               endpoint is missing you get the reason here and can paste an image link instead.
             </span>

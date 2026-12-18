@@ -1,0 +1,342 @@
+/* ===== شاشة المواد: الحالات والفئات العمرية ===== */
+/* نفس الديزاين اللي اتوافق عليه: هيدر أزرق مدوّر، كروت فيها رسومات الأطفال، وزر Upload Material. */
+
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/baloo-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Baloo 2';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('/fonts/baloo-800.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/poppins-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/poppins-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Poppins';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/poppins-600.woff2') format('woff2');
+}
+
+.mhub {
+  --navy: #12294f;
+  --teal: #0f9d8f;
+  --ink: #41576b;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+  color: var(--ink);
+}
+
+/* ===== الهيدر ===== */
+.mhub-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  padding: 30px 190px 26px 216px;
+  border-radius: 32px;
+  background: linear-gradient(104deg, #c6ddfc 0%, #d5e9fa 48%, #e9f4fd 100%);
+  overflow: hidden;
+}
+
+.mhub-hero__art {
+  position: absolute;
+  left: 22px;
+  bottom: -4px;
+  width: 214px;
+}
+
+.mhub-hero__art--sm {
+  width: 176px;
+  bottom: -2px;
+}
+
+.mhub-hero__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: 660px;
+  text-align: center;
+}
+
+.mhub-hero__title {
+  margin: 0;
+  font-family: 'Baloo 2', 'Poppins', sans-serif;
+  font-weight: 800;
+  font-size: 46px;
+  line-height: 1.05;
+  letter-spacing: -0.5px;
+  color: var(--navy);
+}
+
+.mhub-hero__sub {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 600;
+  color: var(--teal);
+  line-height: 1.5;
+}
+
+.mhub-hero__sub--2 {
+  color: #1f7f92;
+  font-weight: 500;
+}
+
+.mhub-hero__icon {
+  position: absolute;
+  right: 58px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 92px;
+}
+
+/* ===== كروت الحالات ===== */
+.mhub-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.mhub-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 22px 20px 20px;
+  border-radius: 26px;
+  text-decoration: none;
+  color: inherit;
+  min-height: 348px;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.mhub-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgba(18, 41, 79, 0.1);
+}
+
+.mhub-card__art {
+  height: 116px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  margin: 2px 0 14px;
+}
+
+.mhub-card__title {
+  margin: 0 0 8px;
+  font-family: 'Baloo 2', 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 23px;
+  line-height: 1.1;
+  color: var(--navy);
+}
+
+.mhub-card__desc {
+  margin: 0 0 18px;
+  font-size: 13px;
+  line-height: 1.55;
+  font-weight: 500;
+  color: #41576b;
+}
+
+.mhub-card__count {
+  margin-top: 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.75);
+  font-size: 12px;
+  font-weight: 600;
+  color: #52697f;
+}
+
+/* ===== الزر ===== */
+.mhub-btn {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: #ffffff;
+  color: var(--navy);
+  font-family: 'Baloo 2', 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 15.5px;
+  box-shadow: 0 3px 8px rgba(18, 41, 79, 0.09);
+}
+
+.mhub-btn svg { color: #1f3557; flex: 0 0 auto; }
+
+.mhub-btn--sm {
+  width: auto;
+  margin-top: 0;
+  padding: 11px 18px;
+  font-size: 15px;
+  border-radius: 13px;
+}
+
+/* ===== الفوتر ===== */
+.mhub-foot {
+  border-radius: 28px;
+  background: linear-gradient(100deg, #ececfb 0%, #f4ecfd 100%);
+  padding: 26px 34px 28px;
+  text-align: center;
+}
+
+.mhub-foot h3 {
+  margin: 0 0 6px;
+  font-family: 'Baloo 2', 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 28px;
+  color: var(--navy);
+}
+
+.mhub-foot p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: #43596d;
+}
+
+/* ===== الفئات العمرية ===== */
+.mhub-ages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mhub-age {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  min-height: 90px;
+  padding: 12px 22px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid #e9eff7;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.mhub-age:hover {
+  transform: translateX(2px);
+  box-shadow: 0 10px 22px rgba(18, 41, 79, 0.08);
+}
+
+.mhub-age--tint {
+  background: #d8e8fa;
+  border-color: #c9ddf5;
+}
+
+.mhub-age__art {
+  height: 64px;
+  width: auto;
+  max-width: 76px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+.mhub-age__text h3 {
+  margin: 0;
+  font-family: 'Baloo 2', 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.1;
+  color: var(--navy);
+}
+
+.mhub-age__text p {
+  margin: 3px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--teal);
+}
+
+.mhub-age__side {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.mhub-age__count {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #e3ebf5;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #52697f;
+  white-space: nowrap;
+}
+
+.mhub-age--tint .mhub-age__count { border-color: #c2d8f2; }
+
+/* ===== المسار ===== */
+.mhub-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mhub-crumbs__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mhub-crumbs a {
+  color: #5a7a9c;
+  text-decoration: none;
+}
+
+.mhub-crumbs a:hover { color: var(--navy); }
+
+.mhub-crumbs strong { color: var(--navy); }
+
+.mhub-crumbs__sep { color: #9db1c7; }
+
+.mhub-note {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #7b8a9c;
+}
+
+@media (max-width: 1280px) {
+  .mhub-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mhub-hero__title { font-size: 38px; }
+  .mhub-hero { padding: 26px 140px 24px 180px; }
+  .mhub-hero__art { width: 170px; }
+  .mhub-hero__icon { width: 72px; right: 36px; }
+}

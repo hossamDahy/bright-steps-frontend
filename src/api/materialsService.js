@@ -7,19 +7,33 @@ const M = ENDPOINTS.materials;
 
 // خدمة المواد: الشاشات بتنادي الدوال دي بس. الشكل المتوقع للعنصر:
 // { id, type: 'Video' | 'Pdf' | 'Text', title, description, url?, body?, createdAt }
+// فلتر الحالة والفئة العمرية: بيتبعت للـ API كـ query string، وبيتفلتر في الموك على طول.
+const qs = (params) => {
+  const p = new URLSearchParams();
+  Object.entries(params || {}).forEach(([k, v]) => { if (v) p.append(k, v); });
+  const s = p.toString();
+  return s ? `?${s}` : '';
+};
+
 export const materialsService = {
-  list: () => (USE_MOCK ? mockMaterials.list() : api.get(M.list)),
+  list: ({ condition, ageGroup } = {}) => (USE_MOCK ? mockMaterials.list({ condition, ageGroup }) : api.get(M.list + qs({ condition, ageGroup }))),
 
-  addVideo: ({ title, url }) => (USE_MOCK ? mockMaterials.addVideo({ title, url }) : api.post(M.video, { title, url })),
+  addVideo: ({ title, url, condition, ageGroup }) => (USE_MOCK
+    ? mockMaterials.addVideo({ title, url, condition, ageGroup })
+    : api.post(M.video, { title, url, condition, ageGroup })),
 
-  addText: ({ title, body }) => (USE_MOCK ? mockMaterials.addText({ title, body }) : api.post(M.text, { title, body })),
+  addText: ({ title, body, condition, ageGroup }) => (USE_MOCK
+    ? mockMaterials.addText({ title, body, condition, ageGroup })
+    : api.post(M.text, { title, body, condition, ageGroup })),
 
   // رفع PDF: بنبعت FormData (client.js بيتعرف عليها ومش بيحوّلها JSON). مهلة أطول (دقيقتين) لأن الملف ممكن يكون كبير.
-  uploadPdf: ({ file, title }) => {
-    if (USE_MOCK) return mockMaterials.uploadPdf({ file, title });
+  uploadPdf: ({ file, title, condition, ageGroup }) => {
+    if (USE_MOCK) return mockMaterials.uploadPdf({ file, title, condition, ageGroup });
     const form = new FormData();
     form.append('file', file);
     if (title) form.append('title', title);
+    if (condition) form.append('condition', condition);
+    if (ageGroup) form.append('ageGroup', ageGroup);
     return api.post(M.pdf, form, { timeoutMs: 120000 });
   },
 

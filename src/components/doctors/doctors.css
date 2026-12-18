@@ -334,6 +334,22 @@
 .doc-slots__dur { width: 96px; }
 .doc-slots__add { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.62rem 0.9rem; }
 
+/* إدخال الوقت في بانل المواعيد: تلات قوائم (ساعة 1-12، دقايق، AM/PM) جوه خانة واحدة.
+   مفيش كتابة وقت بإيدك، والوقت اللي بيتخزن لسه "HH:mm" 24 ساعة زي ما الـ API بياخده. */
+.doc-slots__times { flex: 1 1 200px; min-width: 0; }
+.doc-time {
+  display: flex; align-items: center; gap: 0.15rem; height: 2.55rem;
+  border: 1px solid #b9c7d8; border-radius: 10px; background: #fff; padding: 0.15rem 0.3rem;
+}
+.doc-time select {
+  flex: 1 1 auto; width: auto; border: 0; border-radius: 8px; background: transparent;
+  padding: 0.45rem 0.3rem; font: 700 1rem var(--font-main); color: #0b1a3e; text-align: center; cursor: pointer;
+}
+.doc-time select:focus { outline: none; background: #eef3fa; }
+.doc-time select:disabled { color: #8fa0b8; cursor: not-allowed; }
+.doc-time .doc-time__sep { width: 1px; height: 1.5rem; background: #dbe3ee; flex: 0 0 1px; }
+.doc-time .doc-time__mer { flex: 0 0 4.4rem; }
+
 .doc-slots__state { padding: 1.2rem 0.5rem; text-align: center; color: #5a6b83; }
 .doc-slots__state--err { color: #b02a2a; }
 

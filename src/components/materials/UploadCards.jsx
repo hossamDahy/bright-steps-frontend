@@ -22,7 +22,7 @@ function Message({ state }) {
   return null;
 }
 
-function AddVideoCard({ onAdded }) {
+function AddVideoCard({ onAdded, condition, ageGroup }) {
   const [form, setForm] = useState({ title: '', url: '' });
   const [state, run] = useAction();
   const set = (e) => setForm({ ...form, [e.target.name]: e.target.value });
@@ -31,7 +31,7 @@ function AddVideoCard({ onAdded }) {
     e.preventDefault();
     const ok = await run(async () => {
       if (!VIDEO_URL.test(form.url.trim())) throw new Error('Enter a valid YouTube or Vimeo link.');
-      await materialsService.addVideo({ title: form.title, url: form.url.trim() });
+      await materialsService.addVideo({ title: form.title, url: form.url.trim(), condition, ageGroup });
     }, 'Video link saved.');
     if (ok) { setForm({ title: '', url: '' }); onAdded(); }
   };
@@ -47,7 +47,7 @@ function AddVideoCard({ onAdded }) {
   );
 }
 
-function WriteTextCard({ onAdded }) {
+function WriteTextCard({ onAdded, condition, ageGroup }) {
   const [form, setForm] = useState({ title: '', body: '' });
   const [state, run] = useAction();
   const area = useRef(null);
@@ -62,7 +62,7 @@ function WriteTextCard({ onAdded }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (await run(() => materialsService.addText(form), 'Text published.')) { setForm({ title: '', body: '' }); onAdded(); }
+    if (await run(() => materialsService.addText({ ...form, condition, ageGroup }), 'Text published.')) { setForm({ title: '', body: '' }); onAdded(); }
   };
 
   return (
@@ -85,7 +85,7 @@ function WriteTextCard({ onAdded }) {
   );
 }
 
-function UploadPdfCard({ onAdded }) {
+function UploadPdfCard({ onAdded, condition, ageGroup }) {
   const [file, setFile] = useState(null);
   const [over, setOver] = useState(false);
   const [state, run] = useAction();
@@ -99,7 +99,7 @@ function UploadPdfCard({ onAdded }) {
   };
 
   const upload = async () => {
-    if (await run(() => materialsService.uploadPdf({ file }), 'PDF uploaded.')) {
+    if (await run(() => materialsService.uploadPdf({ file, condition, ageGroup }), 'PDF uploaded.')) {
       setFile(null);
       if (input.current) input.current.value = '';
       onAdded();
@@ -124,12 +124,12 @@ function UploadPdfCard({ onAdded }) {
   );
 }
 
-export default function UploadCards({ onAdded }) {
+export default function UploadCards({ onAdded, condition, ageGroup }) {
   return (
     <div className="mat__cards">
-      <AddVideoCard onAdded={onAdded} />
-      <WriteTextCard onAdded={onAdded} />
-      <UploadPdfCard onAdded={onAdded} />
+      <AddVideoCard onAdded={onAdded} condition={condition} ageGroup={ageGroup} />
+      <WriteTextCard onAdded={onAdded} condition={condition} ageGroup={ageGroup} />
+      <UploadPdfCard onAdded={onAdded} condition={condition} ageGroup={ageGroup} />
     </div>
   );
 }

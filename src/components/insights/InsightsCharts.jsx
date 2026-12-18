@@ -24,14 +24,14 @@ export function AgeEngagementChart({ data }) {
   const rows = data ?? [];
   return (
     <ChartCard title="Age Group Engagement" className="ins__age" empty={!rows.length}
-               legend={[[C.blue, 'Age 3-5'], [C.teal, 'Age 5-8'], [C.yellow, 'Age 8-12']]}>
+               legend={[[C.blue, 'Age 3-5'], [C.teal, 'Age 6-8'], [C.yellow, 'Age 9-12']]}>
       <ResponsiveContainer width="100%" height={280}>
         <AreaChart data={rows} margin={MARGIN}>
           <CartesianGrid vertical={false} stroke="#e8edf4" />
           <XAxis dataKey="month" {...AXIS} /><YAxis {...AXIS} /><Tooltip />
           <Area type="monotone" dataKey="a35" name="Age 3-5" stroke={C.blue} fill={C.blue} fillOpacity={0.12} strokeWidth={3} />
-          <Area type="monotone" dataKey="a58" name="Age 5-8" stroke={C.teal} fill={C.teal} fillOpacity={0.12} strokeWidth={3} />
-          <Area type="monotone" dataKey="a812" name="Age 8-12" stroke={C.yellow} fill={C.yellow} fillOpacity={0.15} strokeWidth={3} />
+          <Area type="monotone" dataKey="a58" name="Age 6-8" stroke={C.teal} fill={C.teal} fillOpacity={0.12} strokeWidth={3} />
+          <Area type="monotone" dataKey="a812" name="Age 9-12" stroke={C.yellow} fill={C.yellow} fillOpacity={0.15} strokeWidth={3} />
         </AreaChart>
       </ResponsiveContainer>
     </ChartCard>

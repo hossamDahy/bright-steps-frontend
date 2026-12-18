@@ -41,7 +41,7 @@
 .adm-top__who small { color: #5b6b82; }
 .adm-top__menuitem { position: absolute; right: 0; top: 110%; padding: 0.7rem 1.4rem; background: #fff; border: 0; border-radius: 12px; box-shadow: var(--shadow-soft); font: 700 1rem var(--font-main); white-space: nowrap; cursor: pointer; }
 
-/* ===== الصفحة: ألوان الكروت في متغيرات، والفئة 5-8 بتغيّرها بـ data-theme ===== */
+/* ===== الصفحة: ألوان الكروت في متغيرات، والفئة 6-8 بتغيّرها بـ data-theme ===== */
 .adm-page { display: flex; flex-direction: column; gap: 1.4rem; min-width: 0;
   --c1: linear-gradient(135deg, #e2e6f6, #f1f3fb); --c2: linear-gradient(135deg, #d9eefa, #eef8fd); --c3: linear-gradient(135deg, #f9eed0, #fdf7e7);
   --n1: #0d2a63; --n2: #1556b0; --n3: #c28a14; }

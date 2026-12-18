@@ -8,6 +8,8 @@ import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx';
 import UserHomePage from './pages/UserHomePage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import AdminMaterialsPage from './pages/AdminMaterialsPage.jsx';
+import AdminMaterialsConditionsPage from './pages/AdminMaterialsConditionsPage.jsx';
+import AdminMaterialsConditionPage from './pages/AdminMaterialsConditionPage.jsx';
 import InsightsPage from './pages/InsightsPage.jsx';
 import LogoutPage from './pages/LogoutPage.jsx';
 import AdminReportsPage from './pages/AdminReportsPage.jsx';
@@ -66,6 +68,14 @@ export default function App() {
         />
         <Route
           path="/admin/materials"
+          element={<ProtectedRoute role="Admin" loginPath="/admin/login"><AdminMaterialsConditionsPage /></ProtectedRoute>}
+        />
+        <Route
+          path="/admin/materials/:condition"
+          element={<ProtectedRoute role="Admin" loginPath="/admin/login"><AdminMaterialsConditionPage /></ProtectedRoute>}
+        />
+        <Route
+          path="/admin/materials/:condition/:bracket"
           element={<ProtectedRoute role="Admin" loginPath="/admin/login"><AdminMaterialsPage /></ProtectedRoute>}
         />
         <Route

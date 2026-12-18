@@ -12,7 +12,7 @@ export const ENDPOINTS = {
   },
   contact: '/Contact',                                // POST  رسالة "تواصل معنا" (عام)
   contactMessages: '/Contact',                        // GET   (أدمن فقط): آخر 100 رسالة من فورم التواصل
-  dashboard: (ageGroup) => `/Dashboard/${ageGroup}`,  // GET (أدمن فقط): 3-5 / 5-8 / 8-12 / special-needs
+  dashboard: (ageGroup) => `/Dashboard/${ageGroup}`,  // GET (أدمن فقط): 3-5 / 6-8 / 9-12 / special-needs
   insights: '/Insights',                              // GET (أدمن): Today's Insights
   reports: { list: '/Reports', nextAppointment: '/Appointments/next' },   // GET (أدمن)
   specialNeeds: {

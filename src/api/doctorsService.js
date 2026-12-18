@@ -70,10 +70,6 @@ export const toPayload = (doctor = {}, { withPassword = false } = {}) => {
     latitude: numOrNull(doctor.latitude),
     longitude: numOrNull(doctor.longitude),
     isActive: Boolean(doctor.isActive),
-    // rating و reviewsCount موجودين في داتابيزه، فبنبعتهم بأسمائهم بالحرف.
-    // لو الـ DTOs مابتقبلهمش، السيرفر بيتجاهلهم والفورم بيقول للمستخدم بعد الحفظ.
-    rating: numOrNull(doctor.rating),
-    reviewsCount: numOrNull(doctor.reviewsCount),
   };
   // لينك اللوكيشن بيتبعت بالاسم اللي الـ API بيستخدمه، ولو الـ API مابيرجّعش حقل زي ده
   // ما بنخترعش حقل جديد: الفورم بيقول للمستخدم إن القيمة مش هتتحفظ.
@@ -95,8 +91,15 @@ export const doctorsService = {
     return asArray(await api.get(D.list)).map(toDoctor);
   },
 
-  // GET /api/Doctors/{id} — نفس شكل الرد بالظبط
-  get: async (id) => toDoctor(await api.get(D.byId(id))),
+  // GET /api/Doctors/{id} — نفس شكل الرد بالظبط، وفي وضع mock من بيانات الـ mock زي باقي الدوال
+  get: async (id) => {
+    if (USE_MOCK) {
+      const raw = await mockDoctors.get(id);
+      if (!raw) throw new ApiError(`Doctor ${id} was not found.`, 404);
+      return toDoctor(raw);
+    }
+    return toDoctor(await api.get(D.byId(id)));
+  },
 
   // اللستات بترجع { govId, govName } و { specialtyId, specialtyName } — بنوحدها لـ { id, name }
   lookups: () => (USE_MOCK
@@ -152,19 +155,9 @@ export const doctorsService = {
   },
 
   // بعد الحفظ: نقرا الدكتور تاني ونتأكد إن الحقلين اتحفظوا فعلاً، بدل ما نفترض.
-  // بنقارن من الرد الخام (raw) مش من الشكل المطبّع، عشان نفرّق بين "السيرفر رجّع 0"
-  // و"السيرفر مالوش دعوة بالحقل أصلاً".
   verify: async (id, expected = {}) => {
     const raw = USE_MOCK ? await mockDoctors.get(id) : await api.get(D.byId(id));
     const saved = toDoctor(raw);
-    const has = (key) => Boolean(raw) && typeof raw === 'object' && Object.prototype.hasOwnProperty.call(raw, key);
-    const same = (sent, got) => {
-      const a = numOrNull(sent);
-      const b = numOrNull(got);
-      if (a === null && b === null) return true;
-      if (a === null || b === null) return false;
-      return Math.abs(a - b) < 1e-9;
-    };
     return {
       raw,
       saved,
@@ -172,12 +165,6 @@ export const doctorsService = {
         ? 'skipped'
         : !locationField ? 'unsupported' : (saved.locationLink ? 'saved' : 'lost'),
       photoUrl: !expected.photoUrl ? 'skipped' : (saved.photoUrl ? 'saved' : 'lost'),
-      rating: expected.rating === undefined || expected.rating === null || expected.rating === ''
-        ? 'skipped'
-        : (!has('rating') ? 'unsupported' : (same(expected.rating, raw.rating) ? 'saved' : 'lost')),
-      reviewsCount: expected.reviewsCount === undefined || expected.reviewsCount === null || expected.reviewsCount === ''
-        ? 'skipped'
-        : (!has('reviewsCount') ? 'unsupported' : (same(expected.reviewsCount, raw.reviewsCount) ? 'saved' : 'lost')),
     };
   },
 };

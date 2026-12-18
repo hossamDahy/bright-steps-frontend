@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MapPin, Star, Stethoscope, Users } from 'lucide-react';
 import AdminLayout from '../components/dashboard/AdminLayout.jsx';
 import DoctorsFilters from '../components/doctors/DoctorsFilters.jsx';
@@ -8,6 +8,7 @@ import DoctorPreview from '../components/doctors/DoctorPreview.jsx';
 import DoctorAppointments from '../components/doctors/DoctorAppointments.jsx';
 import DoctorSlots from '../components/doctors/DoctorSlots.jsx';
 import { doctorsService, getLocationField } from '../api/doctorsService.js';
+import { ApiError } from '../api/client.js';
 import '../components/doctors/doctors.css';
 
 // شاشة "Doctors & Appointments" (للأدمن فقط).
@@ -23,6 +24,10 @@ export default function AdminDoctorsPage() {
   const [slotsFor, setSlotsFor] = useState(null); // الدكتور اللي مواعيده المتاحة مفتوحة
   const [msg, setMsg] = useState({ text: '', kind: 'ok' });
   const [locationField, setLocationField] = useState(getLocationField());
+  // الريكورد الكامل من GET /api/Doctors/{id}، وصف الجدول اللي النافذة اتفتحت بيه.
+  // بنحتاج الاتنين لأن الـ PUT كامل: أي حقل مش في صف الجدول لازم ييجي من الريكورد.
+  const detail = useRef({ id: null, promise: null, data: null });
+  const rowDoctor = useRef(null);
 
   const load = useCallback(async () => {
     try {
@@ -80,6 +85,10 @@ export default function AdminDoctorsPage() {
     const notes = [];
     let photoFailed = '';
 
+    // الـ PUT كامل، فأي حقل نبعته فاضي بيمسح اللي متخزن. الحقول اللي مش في صف الجدول
+    // بتتجيب من الريكورد الكامل قبل الإرسال؛ ولو مش قادرين نجيبه بنوقف بدل ما نمسح.
+    if (isEdit) payload = fillFromRecord(payload, await fullRecord(editing.doctor.id));
+
     const saved = isEdit
       ? await doctorsService.update(editing.doctor.id, payload)
       : await doctorsService.create(payload);
@@ -103,59 +112,85 @@ export default function AdminDoctorsPage() {
     await load();
 
     // تحقق من اللي رجع من السيرفر: الحقل اللي اتبعت مايضيعش بالسكوت
-    let dropped = [];
     let check = null;
     if (doctor?.id) {
       try {
         check = await doctorsService.verify(doctor.id, {
           locationLink: payload.locationLink,
           photoUrl: finalPhotoUrl,
-          rating: payload.rating,
-          reviewsCount: payload.reviewsCount,
         });
         if (check.locationLink === 'saved') notes.push('location link saved');
         if (check.locationLink === 'lost') notes.push('LOCATION LINK NOT SAVED (the API dropped it)');
         if (check.locationLink === 'unsupported') notes.push('no location-link field in the API, so no link was sent');
         if (check.photoUrl === 'saved') notes.push('photo saved');
         if (check.photoUrl === 'lost') notes.push('PHOTO NOT SAVED (the API returned no photoUrl)');
-        if (check.rating === 'saved') notes.push('rating saved');
-        if (check.reviewsCount === 'saved') notes.push('reviews count saved');
-        // rating و reviewsCount: السيرفر رجّعهم بقيمة مختلفة عن اللي اتبعت، أو مش بيرجّعهم أصلاً
-        if (check.rating === 'lost' || check.rating === 'unsupported') dropped.push('rating');
-        if (check.reviewsCount === 'lost' || check.reviewsCount === 'unsupported') dropped.push('reviewsCount');
       } catch {
         notes.push('could not re-read the doctor to confirm (check the API connection)');
       }
     }
-    if (dropped.length) notes.push(`THE SERVER DID NOT ACCEPT ${dropped.join(' and ').toUpperCase()}`);
 
     const head = isEdit ? 'Doctor updated.' : 'Doctor added. It now shows in the app list and in both filters.';
     const tail = notes.length ? ` ${notes.join(' · ')}.` : '';
     setMsg({
       text: photoFailed ? `${head} Photo not uploaded: ${photoFailed}${tail}` : `${head}${tail}`,
-      kind: photoFailed || notes.some((n) => n.includes('NOT ')) || dropped.length ? 'warn' : 'ok',
+      kind: photoFailed || notes.some((n) => n.includes('NOT ')) ? 'warn' : 'ok',
     });
+  };
 
-    // لو السيرفر رمى الحقلين: نفتح الفورم تاني ومعاه سطر واضح، بدل ما ندّعي إنهم اتحفظوا.
-    if (dropped.length && check?.saved) {
-      const list = dropped.join(' and ');
-      setEditing({
-        doctor: check.saved,
-        warning: `The server did not accept ${list}: it came back different from what was saved. ${list} exists in dbo.Doctors, but the doctor DTOs do not carry it yet, so add ${list} to CreateDoctorDto, UpdateDoctorDto and DoctorResponseDto and save again.`,
-      });
+  // التعديل بيقرا الدكتور من GET /api/Doctors/{id} علشان الصورة واللينكات تيجي من رد الـ API نفسه.
+  // النافذة بتفتح فورًا ببيانات الصف اللي في الجدول، والقراءة بتحصل بعد كده في الخلفية
+  // وتحدّث اللي في النافذة لو رجعت. قبل كده كانت بتستنى الرد الأول، فلو السيرفر مش بيرد
+  // النافذة كانت تقعد مستنية لحد ما الطلب يفشل (20 ثانية) وتبان كأنها معلّقة.
+  const loadFull = (id) => {
+    const promise = doctorsService.get(id).then((full) => {
+      setLocationField(getLocationField());
+      if (detail.current.id === id) detail.current.data = full;
+      setEditing((cur) => (cur && cur.doctor && cur.doctor.id === id ? { ...cur, doctor: { ...cur.doctor, ...full } } : cur));
+      return full;
+    });
+    promise.catch(() => {
+      // النافذة فاتحة ببيانات الصف؛ بنسجّل إن المحاولة فشلت علشان الحفظ يعيد المحاولة
+      // بدل ما يستنى محاولة فاشلة تانية.
+      if (detail.current.id === id) detail.current.failed = true;
+    });
+    detail.current = { id, promise, data: null, failed: false };
+    return promise;
+  };
+
+  const openEdit = (doctor) => {
+    rowDoctor.current = doctor;
+    setLocationField(getLocationField());
+    setEditing({ doctor });
+    loadFull(doctor.id);
+  };
+
+  // الريكورد الكامل: لو وصل بنرجّعه، لو لسه في السكة بنستناه، ولو المحاولة اللي فاتت فشلت
+  // بنعمل محاولة جديدة (كل ضغطة حفظ = محاولة واحدة، مش اتنين ورا بعض).
+  const fullRecord = async (id) => {
+    const d = detail.current;
+    if (d.id === id && d.data) return d.data;
+    const attempt = d.id === id && d.promise && !d.failed ? d.promise : loadFull(id);
+    try {
+      return await attempt;
+    } catch {
+      throw new ApiError(
+        "Could not load this doctor's saved record from the server, so saving now could erase fields the list does not show (photo, bio, map coordinates). Nothing was saved — check the connection and press Save again.",
+        0,
+      );
     }
   };
 
-  // التعديل بيقرا الدكتور من GET /api/Doctors/{id}: بيضمن إن الصورة الحالية واللينكات
-  // جاية من رد الـ API نفسه (واللي منه بنعرف اسم حقل اللوكيشن)، مش من صف اللستة.
-  const openEdit = async (doctor) => {
-    try {
-      const full = await doctorsService.get(doctor.id);
-      setLocationField(getLocationField());
-      setEditing({ doctor: { ...doctor, ...full } });
-    } catch {
-      setEditing({ doctor });
-    }
+  // بنكمّل بس الحقول اللي صف الجدول ما كانش فيهاش والمستخدم سابها فاضية،
+  // فمش بنلمس أي حاجة المستخدم كتبها ولا حاجة كان الصف جايبها.
+  const fillFromRecord = (values, full) => {
+    const row = rowDoctor.current ?? {};
+    const out = { ...values };
+    Object.keys(full ?? {}).forEach((k) => {
+      const rowHad = row[k] !== undefined && row[k] !== null && row[k] !== '';
+      const blank = out[k] === undefined || out[k] === null || out[k] === '';
+      if (!rowHad && blank) out[k] = full[k];
+    });
+    return out;
   };
 
   const remove = async (doctor) => {

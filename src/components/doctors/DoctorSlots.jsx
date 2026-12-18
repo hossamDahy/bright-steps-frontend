@@ -35,25 +35,21 @@ const clock12 = (value) => {
   return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 };
 
-// "09:00, 10:30 12:00" → ['09:00','10:30','12:00']
-const parseTimes = (text) => {
-  const parts = String(text).split(/[,;/]+|\s+/).map((s) => s.trim()).filter(Boolean);
-  if (!parts.length) return { error: 'Type at least one time, like 09:00, 10:30, 12:00.' };
-  const out = [];
-  for (const part of parts) {
-    const match = part.match(/^(\d{1,2}):(\d{2})$/);
-    if (!match) return { error: `"${part}" is not a time. Use HH:mm, like 09:00 or 12:30.` };
-    const h = Number(match[1]);
-    const m = Number(match[2]);
-    if (h > 23 || m > 59) return { error: `"${part}" is not a valid time.` };
-    out.push(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`);
-  }
-  return { times: [...new Set(out)] };
+// اختيار الوقت من قوائم: ساعة 1-12، دقايق كل 5، و AM/PM. مفيش كتابة وقت بإيدك.
+const HOURS = Array.from({ length: 12 }, (_, i) => String(i + 1));
+const MINUTES = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0'));
+const MERIDIEMS = ['AM', 'PM'];
+
+// { hour: '9', minute: '30', mer: 'PM' } → "21:30" (نفس اللي الـ API بياخده)
+const to24 = ({ hour, minute, mer }) => {
+  const h12 = Number(hour) || 12;
+  const h24 = (h12 % 12) + (mer === 'PM' ? 12 : 0);
+  return `${String(h24).padStart(2, '0')}:${minute}`;
 };
 
 export default function DoctorSlots({ doctor, onClose }) {
   const [state, setState] = useState({ loading: true, error: '', missing: null, items: [] });
-  const [form, setForm] = useState({ date: tomorrow(), times: '', duration: 30 });
+  const [form, setForm] = useState({ date: tomorrow(), time: { hour: '9', minute: '00', mer: 'AM' }, duration: 30 });
   const [note, setNote] = useState({ kind: '', text: '' });
   const [busy, setBusy] = useState(false);
   const [tick, setTick] = useState(0);
@@ -96,18 +92,13 @@ export default function DoctorSlots({ doctor, onClose }) {
     e.preventDefault();
     setNote({ kind: '', text: '' });
     if (!form.date) return setNote({ kind: 'err', text: 'Pick a date first.' });
-    const parsed = parseTimes(form.times);
-    if (parsed.error) return setNote({ kind: 'err', text: parsed.error });
+    const startTime = to24(form.time);
     setBusy(true);
     try {
       const durationMinutes = Number(form.duration) || 30;
-      if (parsed.times.length === 1) {
-        await slotsService.create({ doctorId: doctor.id, date: form.date, startTime: parsed.times[0], durationMinutes });
-      } else {
-        await slotsService.bulk({ doctorId: doctor.id, date: form.date, startTimes: parsed.times, durationMinutes });
-      }
-      setForm((prev) => ({ ...prev, times: '' }));
-      setNote({ kind: 'ok', text: parsed.times.length === 1 ? 'Time added.' : `${parsed.times.length} times added.` });
+      await slotsService.create({ doctorId: doctor.id, date: form.date, startTime, durationMinutes });
+      // بنسيب الوقت المختار زي ما هو عشان يضيف اللي بعده بسرعة
+      setNote({ kind: 'ok', text: 'Time added.' });
       reload();
     } catch (err) {
       if (err.code === 'SLOTS_ENDPOINTS_MISSING') {
@@ -166,17 +157,39 @@ export default function DoctorSlots({ doctor, onClose }) {
             <input type="date" value={form.date} min={ymd(new Date())} onChange={(e) => setForm((p) => ({ ...p, date: e.target.value }))} disabled={blocked} />
           </label>
 
-          <label className="doc-field doc-slots__times">
-            <span>Times</span>
-            <input
-              type="text"
-              value={form.times}
-              onChange={(e) => setForm((p) => ({ ...p, times: e.target.value }))}
-              placeholder="09:00, 10:30, 12:00"
-              disabled={blocked}
-            />
-            <small className="doc-field__hint">One time or several, separated by commas. 24-hour, like 09:00.</small>
-          </label>
+          <div className="doc-field doc-slots__times">
+            <span>Time</span>
+            <div className="doc-time">
+              <select
+                value={form.time.hour}
+                onChange={(e) => setForm((p) => ({ ...p, time: { ...p.time, hour: e.target.value } }))}
+                disabled={blocked}
+                aria-label="Hour"
+              >
+                {HOURS.map((h) => <option key={h} value={h}>{h}</option>)}
+              </select>
+              <span className="doc-time__sep" aria-hidden="true" />
+              <select
+                value={form.time.minute}
+                onChange={(e) => setForm((p) => ({ ...p, time: { ...p.time, minute: e.target.value } }))}
+                disabled={blocked}
+                aria-label="Minutes"
+              >
+                {MINUTES.map((m) => <option key={m} value={m}>{m}</option>)}
+              </select>
+              <span className="doc-time__sep" aria-hidden="true" />
+              <select
+                className="doc-time__mer"
+                value={form.time.mer}
+                onChange={(e) => setForm((p) => ({ ...p, time: { ...p.time, mer: e.target.value } }))}
+                disabled={blocked}
+                aria-label="AM or PM"
+              >
+                {MERIDIEMS.map((x) => <option key={x} value={x}>{x}</option>)}
+              </select>
+            </div>
+            <small className="doc-field__hint">Pick the hour, the minutes and AM or PM.</small>
+          </div>
 
           <label className="doc-field doc-slots__dur">
             <span>Minutes</span>
@@ -184,7 +197,7 @@ export default function DoctorSlots({ doctor, onClose }) {
           </label>
 
           <button type="submit" className="doc-btn doc-slots__add" disabled={busy || blocked}>
-            <Plus size={15} aria-hidden="true" /> {busy ? 'Adding...' : 'Add times'}
+            <Plus size={15} aria-hidden="true" /> {busy ? 'Adding...' : 'Add time'}
           </button>
         </form>
 

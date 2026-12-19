@@ -111,6 +111,7 @@
 /* حالات التحميل والخطأ */
 .cp__state { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 0.6rem; padding: 3rem 1rem; color: #5a6b83; text-align: center; }
 .cp__state--error strong { color: #c0392b; font-size: 1.05rem; }
+.cp__state--info strong { color: #183671; }
 .cp__state-hint { max-width: 46ch; font-size: 0.9rem; line-height: 1.55; color: #5a6b83; }
 .cp__retry { margin-top: 0.4rem; padding: 0.55rem 1.2rem; border: 0; border-radius: var(--radius-pill); background: #304c82; color: #fff; font: 600 0.9rem var(--font-main); cursor: pointer; }
 .cp__retry:hover { background: #26406e; }
@@ -157,3 +158,40 @@
 /* خانة التاريخ: input جوه صندوق أزرق فاتح + سطر السن تحته */
 .cp-field__datebox { display: flex; flex-direction: column; gap: 0.15rem; padding: 0.45rem 0.9rem; }
 .cp-field__datebox input { width: 100%; border: 0; background: transparent; font: 600 0.98rem var(--font-main); color: #183671; outline: none; }
+
+/* ===== إضافة طفل: نفس لغة تصميم الصفحة ===== */
+.cp__addform {
+  grid-column: 1 / -1;
+  display: grid; grid-template-columns: minmax(320px, 0.95fr) minmax(340px, 1.05fr);
+  gap: clamp(1.25rem, 3vw, 2.5rem); align-items: start;
+}
+@media (max-width: 920px) { .cp__addform { grid-template-columns: 1fr; } }
+
+.cp__formhead { grid-column: 1 / -1; }
+.cp__formtitle { font-size: clamp(1.15rem, 2vw, 1.55rem); font-weight: 800; color: #183671; }
+.cp__formsub { margin-top: 0.3rem; max-width: 62ch; color: #7c8ca6; font-size: 0.95rem; line-height: 1.55; }
+
+.cp__addfoot { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 0.7rem; padding-bottom: 1rem; }
+.cp__cancel {
+  border: 0; background: none; color: #5a6b83;
+  font: 600 0.9rem var(--font-main); cursor: pointer; text-decoration: underline;
+}
+.cp__cancel:disabled { opacity: 0.6; cursor: default; }
+
+/* زرار إضافة طفل في الهيدر (لما يكون فيه طفل بالفعل) */
+.cp__bar-add {
+  justify-self: end; display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.5rem 1rem; border: 0; border-radius: var(--radius-pill);
+  background: #304c82; color: #fff; font: 700 0.9rem var(--font-main); cursor: pointer;
+  box-shadow: 0 8px 18px rgba(48, 76, 130, 0.22);
+}
+.cp__bar-add:hover { background: #26406e; }
+
+/* زرار إضافة الطفل في حالة "مفيش طفل" */
+.cp__add {
+  margin-top: 0.7rem; display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.8rem 1.7rem; border: 0; border-radius: var(--radius-pill);
+  background: #304c82; color: #fff; font: 700 1rem var(--font-main); cursor: pointer;
+  box-shadow: 0 12px 26px rgba(48, 76, 130, 0.25);
+}
+.cp__add:hover { background: #26406e; }

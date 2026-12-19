@@ -1,6 +1,7 @@
 import { api } from './client.js';
 import { ENDPOINTS } from './config.js';
 import { mockMaterials } from './mock/mockMaterials.js';
+import { MATERIAL_CONDITIONS } from '../data/materialsContent.js';
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 const M = ENDPOINTS.materials;
@@ -8,6 +9,37 @@ const M = ENDPOINTS.materials;
 // خدمة المواد: الشاشات بتنادي الدوال دي بس. الشكل المتوقع للعنصر:
 // { id, type: 'Video' | 'Pdf' | 'Text', title, description, url?, body?, createdAt }
 // فلتر الحالة والفئة العمرية: بيتبعت للـ API كـ query string، وبيتفلتر في الموك على طول.
+// مفاتيح الحالة اللي الماتريال بتتخزن بيها — نفس قايمة الداشبورد (MATERIAL_CONDITIONS)
+// مصدر واحد، فأي حالة تتضاف هناك بتوصل هنا لوحدها.
+export const CONDITION_KEYS = MATERIAL_CONDITIONS.map((c) => c.key);
+
+// نص حالة الطفل في بروفايله ("Speech delay") → مفتاح المادة ("speech-delay").
+// أي حالة مش من الأربعة (Learning difficulties / Other / فاضي) بترجع '' يعني مفيش فلتر.
+// اسم الحالة كما هو مكتوب في الداشبورد ("Speech Delay") بيتقري برضه
+const LABEL_TO_KEY = Object.fromEntries(MATERIAL_CONDITIONS.map((c) => [c.label.toLowerCase(), c.key]));
+
+const CONDITION_ALIASES = {
+  ...LABEL_TO_KEY,
+  autism: 'autism',
+  'autism spectrum': 'autism',
+  'autism spectrum disorder': 'autism',
+  'down syndrome': 'down-syndrome',
+  downsyndrome: 'down-syndrome',
+  adhd: 'adhd',
+  'speech delay': 'speech-delay',
+  speechdelay: 'speech-delay',
+  'language delay': 'speech-delay',
+  'speech and language delay': 'speech-delay',
+};
+
+export const conditionKeyFromText = (text) => {
+  const raw = String(text ?? '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
+  if (!raw) return '';
+  const dashed = raw.replace(/ /g, '-');
+  if (CONDITION_KEYS.includes(dashed)) return dashed;
+  return CONDITION_ALIASES[raw] ?? '';
+};
+
 const qs = (params) => {
   const p = new URLSearchParams();
   Object.entries(params || {}).forEach(([k, v]) => { if (v) p.append(k, v); });

@@ -1,25 +1,79 @@
 // باك اند وهمي لملف الطفل — بيتستخدم كـ fallback بس لما VITE_USE_MOCK=true
 // والـ API الحقيقي مش راد (مثلاً الباك اند مش شغال). الشكل هنا مطابق لرد الـ API:
 // Children (ChildId, Name, Gender, BirthDate, ConditionType, AvatarId, ParentId) + Parents (ParentId, FullName, Email, Phone)
-const CHILDREN = [
-  { childId: 1, name: 'Omar Tarek', gender: 'Male', birthDate: '2019-03-14', conditionType: 'Autism', avatarId: 3, parentId: 7 },
-  { childId: 2, name: 'Malak Tarek', gender: 'Female', birthDate: '2021-09-02', conditionType: 'Speech delay', avatarId: 2, parentId: 7 },
-];
+//
+// نفس سلوك السيرفر: كل حساب وليه أطفاله، والحساب الجديد بيبدأ من غير ولا طفل،
+// والـ ParentId بيتحدد من صاحب الجلسة مش من الفورم.
+import { tokenStorage } from '../../utils/tokenStorage.js';
 
-const PARENTS = [
-  { parentId: 7, fullName: 'Tarek Mahmoud', email: 'tarek@example.com', phone: '+20 100 000 0007' },
-];
+const KEY = 'bs_mock_children';
 
 const delay = (ms = 300) => new Promise((r) => setTimeout(r, ms));
 
+// صاحب الجلسة الحالية (نفس id اللي mockAuth بيرجّعه)
+const me = () => Number(tokenStorage.getUser()?.id) || 0;
+
+const readAll = () => {
+  try {
+    const all = JSON.parse(localStorage.getItem(KEY));
+    return all && typeof all === 'object' ? all : {};
+  } catch { return {}; }
+};
+const writeAll = (all) => localStorage.setItem(KEY, JSON.stringify(all));
+
+// أطفال الحساب الحالي — أول مرة بتبقى فاضية زي الحساب الجديد على السيرفر
+const mine = () => {
+  const all = readAll();
+  const key = String(me());
+  if (!Array.isArray(all[key])) { all[key] = []; writeAll(all); }
+  return all[key];
+};
+
+const nextId = (rows) => rows.reduce((max, c) => Math.max(max, Number(c.childId) || 0), 0) + 1;
+
 export const mockChildren = {
-  async list() { await delay(); return CHILDREN; },
-  async get(id) { await delay(); return CHILDREN.find((c) => Number(c.childId) === Number(id)) ?? CHILDREN[0]; },
+  async list() { await delay(); return mine(); },
+
+  async get(id) {
+    await delay();
+    const rows = mine();
+    return rows.find((c) => Number(c.childId) === Number(id)) ?? rows[0] ?? null;
+  },
+
+  // إضافة طفل: بيدخل أول القائمة، فالصفحة والهوم بيفتحوا عليه على طول
+  async create(child) {
+    await delay(450);
+    const rows = mine();
+    const row = {
+      childId: nextId(rows),
+      name: child.name,
+      gender: child.gender ?? '',
+      birthDate: child.birthDate ?? null,
+      conditionType: child.conditionType ?? '',
+      avatarId: Number(child.avatarId) || 3,
+      parentId: me() || null,
+    };
+    const all = readAll();
+    all[String(me())] = [row, ...rows];
+    writeAll(all);
+    return row;
+  },
+
   async update(id, patch) {
     await delay();
-    const i = CHILDREN.findIndex((c) => Number(c.childId) === Number(id));
-    if (i >= 0) CHILDREN[i] = { ...CHILDREN[i], ...patch };
-    return CHILDREN[i] ?? { ...patch, childId: id };
+    const all = readAll();
+    const rows = mine();
+    const i = rows.findIndex((c) => Number(c.childId) === Number(id));
+    if (i >= 0) rows[i] = { ...rows[i], ...patch };
+    all[String(me())] = rows;
+    writeAll(all);
+    return rows[i] ?? { ...patch, childId: id };
   },
-  async parent(id) { await delay(120); return PARENTS.find((p) => Number(p.parentId) === Number(id)) ?? null; },
+
+  // Parents.FullName لصاحب الحساب
+  async parent(id) {
+    await delay(120);
+    const user = tokenStorage.getUser();
+    return { parentId: id, fullName: user?.fullName ?? '', email: user?.email ?? '', phone: user?.phone ?? '' };
+  },
 };

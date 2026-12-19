@@ -1,15 +1,20 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Calendar, Camera, HeartPulse, User, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Calendar, Camera, HeartPulse, Plus, User, Users } from 'lucide-react';
 import { childrenService } from '../api/childrenService.js';
+import AddChildForm from '../components/child/AddChildForm.jsx';
 import AvatarPicker from '../components/child/AvatarPicker.jsx';
 import { avatarSrc } from '../components/child/avatars.js';
+import { MATERIAL_CONDITIONS } from '../data/materialsContent.js';
 import '../components/child/child-profile.css';
 
 // صفحة ملف الطفل — نسخة الويب من فريم "Kids Profile" في التطبيق، بنفس الترتيب واللغة البصرية.
 // البيانات: Children (ChildId, Name, Gender, BirthDate, ConditionType, AvatarId, ParentId)
 // + Parents.FullName لاسم ولي الأمر. القراءة من الـ API مباشرة (GET /Children، GET /Children/{id}).
-const CONDITIONS = ['Autism', 'Down syndrome', 'Speech delay', 'ADHD', 'Learning difficulties', 'Other'];
+// حالات الطفل هي نفس الأربعة اللي الداشبورد والمواد شغالين بيها (مصدر واحد: MATERIAL_CONDITIONS).
+// القيمة اللي بتتحفظ هي الاسم زي ما هو مكتوب ("Speech Delay")، والفلترة بتفهمه عن طريق
+// conditionKeyFromText اللي بتحوّله لمفتاح المادة، فالأطفال القدامى ("Speech delay") ما بيتكسروش.
+const CONDITION_LABELS = MATERIAL_CONDITIONS.map((c) => c.label);
 
 // الـ API ممكن يرجّع camelCase أو PascalCase، فبنقبل الاتنين
 const pick = (o, ...keys) => {
@@ -87,8 +92,22 @@ export default function ChildProfilePage() {
   const [form, setForm] = useState(null);
   const [saving, setSaving] = useState(false);
   const [note, setNote] = useState({ text: '', error: false });
+  // 'view' = الملف، 'add' = شاشة إضافة طفل جديدة
+  const [mode, setMode] = useState('view');
 
-  const load = useCallback(async () => {
+  // بعد ما الطفل يتحمّل (أو يترجع من الإضافة): الحالة والفورم في مكان واحد
+  const applyChild = (child, parent) => {
+    setState({ loading: false, error: '', errorKind: '', child, parent });
+    setForm({
+      name: child.name,
+      gender: child.gender,
+      birthDate: child.birthDate,
+      conditionType: child.conditionType,
+      avatarId: child.avatarId,
+    });
+  };
+
+  const load = useCallback(async (preferId = null) => {
     setState({ loading: true, error: '', errorKind: '', child: null, parent: null });
     setNote({ text: '', error: false });
     try {
@@ -97,7 +116,9 @@ export default function ChildProfilePage() {
         raw = await childrenService.get(id);
       } else {
         const list = await childrenService.list();
-        raw = Array.isArray(list) ? list[0] : list;
+        const rows = Array.isArray(list) ? list : [];
+        // بعد الإضافة بندوّر على الطفل الجديد بالـ id، وإلا أول طفل في الحساب
+        raw = (preferId !== null ? rows.find((c) => Number(mapChild(c).childId) === Number(preferId)) : null) ?? rows[0];
         if (!raw) {
           // مش خطأ سيرفر: الحساب مفيهوش طفل لسه — ليها حالة منفصلة ورسالة مختلفة
           const empty = new Error('No child is linked to this account yet.');
@@ -113,14 +134,7 @@ export default function ChildProfilePage() {
         try { parent = await childrenService.parent(child.parentId); } catch { parent = null; }
       }
 
-      setState({ loading: false, error: '', child, parent });
-      setForm({
-        name: child.name,
-        gender: child.gender,
-        birthDate: child.birthDate,
-        conditionType: child.conditionType,
-        avatarId: child.avatarId,
-      });
+      applyChild(child, parent);
     } catch (err) {
       const status = Number(err?.status) || 0;
       // 401/403 = الجلسة خلصت أو الحساب مالوش وصول: نحوّله لصفحة الدخول بدل ما يفضل على الشاشة
@@ -142,6 +156,37 @@ export default function ChildProfilePage() {
 
   const age = useMemo(() => ageFrom(form?.birthDate), [form?.birthDate]);
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
+
+  // إضافة طفل: POST /Children (أو الموك في وضع التطوير)
+  const create = async (payload) => {
+    setSaving(true);
+    setNote({ text: '', error: false });
+    try {
+      const created = await childrenService.create(payload);
+      const mapped = created && typeof created === 'object' ? mapChild(created) : null;
+      setMode('view');
+      if (mapped && mapped.childId) {
+        let parent = null;
+        if (mapped.parentId) {
+          try { parent = await childrenService.parent(mapped.parentId); } catch { parent = null; }
+        }
+        applyChild(mapped, parent);
+      } else {
+        await load();
+      }
+      setNote({ text: 'Child added. Their materials now show on the home page.', error: false });
+    } catch (err) {
+      const status = Number(err?.status) || 0;
+      setNote({
+        text: status === 404 || status === 405
+          ? 'Adding a child from the web is not available on the server yet.'
+          : err.message,
+        error: true,
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const save = async () => {
     if (!form) return;
@@ -175,25 +220,49 @@ export default function ChildProfilePage() {
           <ArrowLeft size={18} aria-hidden="true" /> Back
         </button>
         <h1 className="cp__title">Kids Profile</h1>
-        <span />
+        {mode === 'view' && form ? (
+          <button
+            type="button"
+            className="cp__bar-add"
+            onClick={() => { setNote({ text: '', error: false }); setMode('add'); }}
+          >
+            <Plus size={16} aria-hidden="true" /> Add child
+          </button>
+        ) : (
+          <span />
+        )}
       </header>
 
       <main className="cp__main">
         {state.loading && <CpSkeleton />}
 
-        {!state.loading && state.error && !form && (
-          <div className="cp__state cp__state--error" role="alert">
+        {!state.loading && mode === 'add' && (
+          <AddChildForm
+            saving={saving}
+            error={note.error ? note.text : ''}
+            onCancel={() => { setNote({ text: '', error: false }); setMode('view'); }}
+            onSubmit={create}
+          />
+        )}
+
+        {!state.loading && mode === 'view' && state.error && !form && (
+          <div className={`cp__state${state.errorKind === 'empty' ? ' cp__state--info' : ' cp__state--error'}`} role="alert">
             <strong>{ERROR_TITLES[state.errorKind] || ERROR_TITLES.other}</strong>
-            <span>{state.error}</span>
+            {state.errorKind !== 'empty' && <span>{state.error}</span>}
             {state.errorKind === 'auth' && (
               <button type="button" className="cp__retry" onClick={() => navigate('/login', { replace: true })}>
                 Go to the login page
               </button>
             )}
             {state.errorKind === 'empty' && (
-              <span className="cp__state-hint">
-                A child profile is created from the parent account in the app. Once one exists, this page fills in.
-              </span>
+              <>
+                <span className="cp__state-hint">
+                  No child profile is linked to this account yet. Add your child and their profile, condition and materials show right away.
+                </span>
+                <button type="button" className="cp__add" onClick={() => setMode('add')}>
+                  <Plus size={18} aria-hidden="true" /> Add your child
+                </button>
+              </>
             )}
             {state.errorKind !== 'auth' && state.errorKind !== 'empty' && (
               <button type="button" className="cp__retry" onClick={load}>Try again</button>
@@ -201,7 +270,7 @@ export default function ChildProfilePage() {
           </div>
         )}
 
-        {form && (
+        {mode === 'view' && form && (
           <>
             <section className="cp__card" aria-label="Child details">
               <div className="cp__identity">
@@ -276,16 +345,16 @@ export default function ChildProfilePage() {
                 <label className="cp-field">
                   <span className="cp-field__icon cp-field__icon--condition" aria-hidden="true"><HeartPulse size={20} /></span>
                   <span className="cp-field__label">Condition</span>
-                  <input
+                  <select
                     className="cp-field__control"
-                    list="cp-conditions"
                     value={form.conditionType}
                     onChange={(e) => set({ conditionType: e.target.value })}
-                    placeholder="Autism, Down syndrome, Speech delay..."
-                  />
-                  <datalist id="cp-conditions">
-                    {CONDITIONS.map((c) => <option key={c} value={c} />)}
-                  </datalist>
+                  >
+                    {!CONDITION_LABELS.includes(form.conditionType) && (
+                      <option value={form.conditionType}>{form.conditionType || 'Select a condition'}</option>
+                    )}
+                    {CONDITION_LABELS.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
                 </label>
 
                 <label className="cp-field">
@@ -312,7 +381,7 @@ export default function ChildProfilePage() {
         )}
       </main>
 
-      {form && (
+      {mode === 'view' && form && (
         <div className="cp__foot">
           <button type="button" className="cp__continue" onClick={save} disabled={saving}>
             {saving ? 'Saving...' : 'Continue'} <ArrowRight size={20} aria-hidden="true" />

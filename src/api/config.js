@@ -39,6 +39,7 @@ export const ENDPOINTS = {
   },
   children: {
     list: '/Children',                                // GET   (أدمن/ولي أمر): كل الأطفال
+    create: '/Children',                              // POST  إضافة طفل لولي الأمر اللي في التوكن
     byId: (id) => `/Children/${id}`,                  // GET / PUT  بيانات الطفل
   },
   parents: {

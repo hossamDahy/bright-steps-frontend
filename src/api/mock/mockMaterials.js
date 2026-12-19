@@ -29,7 +29,8 @@ export const mockMaterials = {
     await delay();
     return [...read()]
       .filter((m) => (condition ? m.condition === condition : true))
-      .filter((m) => (ageGroup ? m.ageGroup === ageGroup : true))
+      // المادة اللي ملهاش ageGroup بتظهر لكل الفئات (نفس المطلوب من السيرفر لما يفلتر بالفئة)
+      .filter((m) => (ageGroup ? !m.ageGroup || m.ageGroup === ageGroup : true))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   },
   async addVideo({ title, url, condition, ageGroup }) {

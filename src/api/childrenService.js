@@ -27,6 +27,8 @@ async function live(call, fallback) {
 export const childrenService = {
   list: () => live(() => api.get(C.list, { timeoutMs: READ_TIMEOUT_MS }), () => mockChildren.list()),
   get: (id) => live(() => api.get(C.byId(id), { timeoutMs: READ_TIMEOUT_MS }), () => mockChildren.get(id)),
+  // إضافة طفل: POST /Children. الـ ParentId بيتحدد من التوكن، فمش جزء من الـ body.
+  create: (child) => live(() => api.post(C.create, child, { timeoutMs: WRITE_TIMEOUT_MS }), () => mockChildren.create(child)),
   // الحفظ: أعمدة Children بس (Name, Gender, BirthDate, ConditionType, AvatarId)
   update: (id, child) => live(() => api.put(C.byId(id), child, { timeoutMs: WRITE_TIMEOUT_MS }), () => mockChildren.update(id, child)),
   // اسم ولي الأمر: Parents.FullName
